@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PERT Reading Crash Course</title>
+<style>
+:root{color-scheme:light dark;--navy:#0A1F3D;--gold:#C9A84C;--red:#DB2F30;--blue:#0047BA;--green:#2E7D55;
+--bg:light-dark(#F6F4EE,#0d1626);--ink:light-dark(#1D2433,#e9edf4);--muted:light-dark(#5B6475,#a9b3c4);--card:light-dark(#ffffff,#132238);--line:light-dark(#E2DDD0,#2a3b55);--soft:light-dark(#FAF7EF,#18283f)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;color:light-dark(var(--navy),#fff);line-height:1.15;text-wrap:balance;margin:0 0 10px}
+a{color:light-dark(var(--blue),#8fb0ff)}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mast{background:var(--navy);padding:12px max(4vw,14px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kc{border:2px solid var(--gold);color:var(--gold);font:bold 18px Georgia,serif;padding:4px 9px;letter-spacing:1px}
+.wm{font:bold 19px Georgia,serif;color:#fff}.wm span{color:var(--gold)}
+.tag{font-size:11px;font-weight:bold;letter-spacing:2px}
+.mast .crumb{margin-left:auto;color:#fff;opacity:.85;font-size:14px}
+.band3{display:flex;height:5px}.band3 i{flex:1}
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:clamp(14px,2.5vw,28px) max(4vw,14px)}
+.screen{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.kicker{font-size:13px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:light-dark(#9a7a22,var(--gold));margin-bottom:6px}
+.lead{font-size:18px;max-width:70ch}
+.muted{color:var(--muted)}
+/* bottom nav */
+.navbar{position:sticky;bottom:0;background:light-dark(rgba(246,244,238,.96),rgba(13,22,38,.96));border-top:1px solid var(--line);padding:10px max(4vw,14px)}
+.navin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:bold}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+:root .btn.primary{background:light-dark(var(--navy),var(--gold));border-color:light-dark(var(--navy),var(--gold));color:light-dark(#fff,#0A1F3D)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dots{flex:1;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold);transform:scale(1.3)}
+.dots i.ok{background:var(--green)}.dots i.no{background:var(--red)}
+.stepnum{font-size:13px;color:var(--muted);white-space:nowrap}
+/* home */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:start}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fact{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font:bold 24px Georgia,serif;color:light-dark(var(--navy),#fff)}
+.fact span{font-size:13.5px;color:var(--muted)}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.who label{font-size:13px;color:var(--muted);display:block}
+.who input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:20px}
+.tile{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink);min-height:120px;display:flex;flex-direction:column;gap:4px}
+.tile:hover{border-color:var(--gold)}
+.tile .n{font-size:12px;font-weight:bold;letter-spacing:1.5px;color:light-dark(#9a7a22,var(--gold))}
+.tile .t{font:bold 17px Georgia,serif;color:light-dark(var(--navy),#fff)}
+.tile .s{font-size:13.5px;color:var(--muted);margin-top:auto}
+.tile.done{border-color:var(--green)}.tile.final{border-color:var(--red)}
+.week{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 8px;align-self:flex-start}
+/* teach */
+.teach{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.box h3{font-size:17px}
+.stems{margin:0;padding-left:18px}.stems li{margin:5px 0;font-family:Georgia,serif;font-style:italic}
+.steps{margin:0;padding-left:20px}.steps li{margin:7px 0}
+.traps{margin:0;padding:0;list-style:none}.traps li{margin:8px 0;padding-left:26px;position:relative}
+.traps li::before{content:"✕";position:absolute;left:0;color:var(--red);font-weight:bold}
+.callout{border-left:4px solid var(--gold);background:var(--soft);padding:10px 14px;border-radius:0 10px 10px 0;margin-top:16px}
+/* question */
+.qwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.psg{position:sticky;top:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 18px;max-height:calc(100vh - 110px);overflow:auto;font-family:Georgia,serif;font-size:16.5px;line-height:1.65}
+.psg h3{font-size:18px;text-align:center}
+.psg h4{font:bold 14px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.psg p{margin:0 0 10px;display:grid;grid-template-columns:1.6em 1fr}
+.psg p sup{font:bold 12px Arial,sans-serif;color:var(--muted);padding-top:4px}
+.qtag{display:inline-block;font-size:12px;font-weight:bold;background:light-dark(#EEF2FA,#1d3256);color:light-dark(var(--blue),#9cb8ff);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.stem{font-weight:bold;font-size:17px;margin:4px 0 10px}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;width:100%;text-align:left;min-height:48px;margin:7px 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.opt .L{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:bold;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt:disabled{cursor:default}
+.opt.pick{border-color:var(--blue);background:light-dark(#EEF2FA,#1d3256)}
+.opt.right{border-color:var(--green);background:light-dark(#e8f4ed,#16362a)}.opt.right .L{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:light-dark(#fbeaea,#3a1b1d)}.opt.wrong .L{background:var(--red);border-color:var(--red);color:#fff}
+.tipbtn{background:none;border:1.5px dashed var(--gold);color:var(--ink);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;font-weight:bold;margin-top:6px}
+.tip{background:light-dark(#FFF8E4,#2c2614);border:1px solid var(--gold);border-radius:10px;padding:10px 14px;margin-top:8px;font-size:15px}
+.fb{margin-top:14px;border-radius:12px;border:1px solid var(--line);padding:14px 16px;background:var(--soft);font-size:15px}
+.fb .v{font:bold 18px Georgia,serif;margin-bottom:6px}
+.fb .v.ok{color:var(--green)}.fb .v.no{color:var(--red)}
+.fb h4{margin:12px 0 4px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.why{list-style:none;padding:0;margin:0}.why li{margin:6px 0;display:grid;grid-template-columns:26px 1fr;gap:6px}
+.why li b{color:var(--muted)}.why li.c b{color:var(--green)}
+.lock{font-size:13px;color:var(--muted);margin-top:8px}
+/* results */
+.big{font:bold clamp(44px,8vw,72px) Georgia,serif;color:light-dark(var(--navy),var(--gold));line-height:1}
+.grid12{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:16px 0}
+.grid12 button{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:bold;cursor:pointer}
+.grid12 .ok{border-color:var(--green);color:var(--green)}.grid12 .no{border-color:var(--red);color:var(--red)}
+footer{background:var(--navy);color:#fff;text-align:center;padding:14px;font-size:12.5px;line-height:1.7}
+.mtabs{display:none}.mtabhint{display:none}
+.plan{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:light-dark(#0A1F3D,#0A1F3D);color:#fff;border-radius:12px;padding:14px 18px;margin-top:18px}
+.plan .pt{flex:1;min-width:220px}.plan b{color:var(--gold)}
+.plan .btn{background:var(--gold);border-color:var(--gold);color:#0A1F3D}
+.path{display:flex;align-items:flex-end;gap:3px;height:70px;margin:12px 0 4px;padding:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.path i{flex:1;border-radius:3px 3px 0 0;min-width:4px}
+.path i.ok{background:var(--green)}.path i.no{background:var(--red)}
+.legend{font-size:13px;color:var(--muted)}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}
+.sk{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.sk b{display:block;font-family:Georgia,serif;font-size:15px}
+.meter{height:8px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold)}
+.band{display:inline-block;font-weight:bold;padding:4px 12px;border-radius:999px;margin-top:8px}
+.band.hi{background:light-dark(#e8f4ed,#16362a);color:var(--green)}.band.mid{background:light-dark(#FFF8E4,#2c2614);color:light-dark(#8a6a12,var(--gold))}.band.lo{background:light-dark(#fbeaea,#3a1b1d);color:var(--red)}
+.xp{display:inline-block;font-size:12px;font-weight:bold;background:var(--gold);color:#0A1F3D;border-radius:999px;padding:2px 10px;margin-left:6px}
+@media(max-width:860px){.hero,.teach,.qwrap{grid-template-columns:1fr}.stepnum{display:none}
+ .mtabs{display:flex;gap:6px;margin-bottom:10px}.mtabs button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:bold}
+ .mtabs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+ .mtabhint{display:block}.qwrap.showq .psg{display:none}.qwrap.showp .qside{display:none}.psg{max-height:none;position:static}}
+@media(max-width:480px){.who,.facts{grid-template-columns:1fr}.btn{padding:10px 14px}}
+</style></head><body>
+<header class="mast"><div class="kc">KC</div><div><div class="wm">KingCretot <span>Experience</span></div>
+<div class="tag"><span style="color:#fff">EDUCATE.</span> <span style="color:var(--gold)">EMPOWER.</span> <span style="color:var(--red)">EXCEL.</span></div></div><div class="crumb" id="crumb"></div></header>
+<div class="band3"><i style="background:var(--blue)"></i><i style="background:var(--gold)"></i><i style="background:var(--red)"></i></div>
+<main id="app"></main>
+<nav class="navbar" id="navbar" hidden><div class="navin"><button class="btn" id="back">← Back</button><div class="dots" id="dots"></div><span class="stepnum" id="stepnum"></span><button class="btn primary" id="next">Next →</button></div></nav>
+<footer><b style="letter-spacing:2px"><span>EDUCATE.</span> <span style="color:var(--gold)">EMPOWER.</span> <span style="color:var(--red)">EXCEL.</span></b><br>KingCretot Experience, LLC · PO Box 2322, Arcadia, FL 34265 · kce@kingcretot.com · kingcretot.com<br>Approved Provider: Step Up For Students · Arizona ESA · West Virginia Hope Scholarship<br><span style="opacity:.8">Passages and questions are original KCE practice material modeled on the format of the official P.E.R.T. study guide. They are not actual PERT items, and practice results are not official scores.</span></footer>
+
+<script>
+{
+const P={
+bethune:{title:"A School Built on Sweet Potato Pies",paras:[
+"Mary McLeod Bethune was born in 1875 in Mayesville, South Carolina, the fifteenth of seventeen children. Her parents had been enslaved, and by the time Mary was old enough to walk, she was helping her family pick cotton. There was no school for Black children nearby, and few people expected a girl like Mary to learn to read.",
+"That changed when a teacher opened a mission school a few miles from the family's farm. Mary walked the distance each day, and in the evenings she taught her brothers and sisters what she had learned. Her teachers noticed how quickly she learned, and her hard work earned her a scholarship to continue her education, first in North Carolina and later in Chicago.",
+"Bethune became a teacher herself, but she dreamed of something larger. In 1904 she moved to Daytona Beach, Florida, and rented a small cottage. With just $1.50, five young girls as students, and her own son, she opened a school. Desks were made from discarded crates, and ink came from crushed elderberries. To raise money, Bethune and her students baked sweet potato pies and sold them to workers and tourists.",
+"The school grew steadily. Within a few years it had hundreds of students, and in 1923 it merged with a nearby men's school, the Cookman Institute. Today it is known as Bethune-Cookman University.",
+"Keeping the school open took constant effort. Bethune knocked on doors, wrote letters and met with wealthy winter visitors to Daytona Beach, persuading many of them to donate. One of them, James Gamble of the Procter & Gamble company, became a trustee of the school and supported it for years.",
+"Bethune's work did not stop at the classroom door. She founded the National Council of Negro Women in 1935 and later advised President Franklin D. Roosevelt on issues facing Black Americans. Throughout her life, she believed that education was the key that could open every other door."]},
+hurricane:{title:"How a Hurricane Is Born",paras:[
+"Every year from June 1 to November 30, people who live along the Atlantic and Gulf coasts keep a close eye on the ocean. This is hurricane season, the months when the water is warm enough to fuel the most powerful storms on Earth.",
+"A hurricane begins as a cluster of thunderstorms over tropical waters. When the ocean surface reaches about 80 degrees Fahrenheit, it heats the air above it. This warm, moist air rises quickly, and as it rises, it cools and forms towering clouds. The rising air leaves behind an area of low pressure near the water, and surrounding air rushes in to fill the gap.",
+"Because the Earth is spinning, the incoming air does not travel in a straight line. Instead, it begins to rotate around the center of the storm, counterclockwise in the Northern Hemisphere. As long as the storm stays over warm water, it keeps drawing up energy, and its winds grow stronger. Once winds reach 74 miles per hour, the storm is officially a hurricane. At its center forms the eye, a strangely calm area of light winds and sometimes clear skies.",
+"A hurricane weakens when it loses its fuel. Moving over cooler water or onto land cuts off the supply of warm, moist air. However, a weakening storm can still be dangerous. Heavy rain and storm surge, a rise in seawater pushed ashore by the wind, often cause more damage than the wind itself.",
+"Scientists rank hurricanes from Category 1 to Category 5 based on wind speed. A Category 3 or higher is considered a major hurricane. Forecasters at the National Hurricane Center in Miami use satellites and special aircraft to track each storm. They issue a hurricane watch when hurricane conditions are possible within about 48 hours and a hurricane warning when those conditions are expected within about 36 hours, giving communities time to prepare."]},
+market:{title:"Opening Day",paras:[
+"Danielle arrived at the farmers market before sunrise, her stomach a knot of nerves. For thirty years her grandfather had run the corner stand, but his knee surgery meant that this Saturday, the stand was hers.",
+"She stacked the strawberries into neat pyramids the way he always had and wrote the prices on the chalkboard in her best handwriting. The air smelled of wet grass and of coffee from the stand next door. By seven o'clock, the first customers were drifting down the aisle. An older man stopped, picked up a carton of berries, and frowned. \"These aren't Walter's,\" he said. \"Walter always gave me a taste first.\"",
+"Danielle felt her face burn. She had forgotten the tasting bowl. Quickly she rinsed a handful of berries and offered him one. He chewed slowly, his expression unreadable, then broke into a grin. \"Well,\" he said, \"the apple doesn't fall far from the tree.\" He bought two cartons.",
+"The rest of the morning was a blur. A woman wanted to know which tomatoes were best for sauce. A boy counted out his coins for a single peach. Twice Danielle gave the wrong change and had to call a customer back, laughing at herself so they would laugh too. When the line grew long, her hands trembled, but she kept her voice steady and her smile bright. By noon, the tables that had been heaped with fruit were nearly bare.",
+"That evening she called her grandfather. She told him about the frowning man, the tasting bowl, and the boy with the coins. On the other end of the line, she could hear him chuckling. \"Sounds like you've got the touch,\" he said. Danielle looked at the empty crates by the door and realized she was already looking forward to next Saturday."]},
+douglas:{title:"The Voice of the River of Grass",paras:[
+"For much of the early twentieth century, many Floridians looked at the Everglades and saw a problem. The vast wetland covering much of South Florida seemed to be nothing but swamp, a place to be drained and turned into farms and towns. Canals were dug, and water that had flowed slowly south for thousands of years was sent rushing to the sea. As the land dried, wading birds grew scarcer and fires burned through marshes that had once stood in water.",
+"Marjory Stoneman Douglas saw something different. A writer for the Miami Herald, she spent years studying the region. In 1947 she published The Everglades: River of Grass, a book that described the Everglades not as a swamp but as a wide, shallow river moving across the land, home to wading birds, alligators and countless other creatures. Its first line declared that there are no other Everglades in the world. The first printing sold out within a month. That same year, Everglades National Park was dedicated.",
+"Douglas did not stop with a book. In 1969, at the age of 79, she founded Friends of the Everglades to fight a plan to build a giant airport in the wetlands. The airport was never completed, and her organization grew to thousands of members. For the next three decades, she gave speeches, wrote letters and showed up at public meetings, a small woman in a wide-brimmed hat whom officials learned they could not ignore.",
+"Douglas lived to be 108 years old. In 1993 she received the Presidential Medal of Freedom, the nation's highest civilian honor. Today, efforts to restore the natural flow of water through the Everglades continue, carried forward by people who learned from her that understanding a place is the first step toward protecting it."]},
+manatee:{title:"Winter at the Springs",paras:[
+"On a cold January morning at Blue Spring State Park near Orange City, Florida, visitors lean over the boardwalk railing and count gray shapes in the clear water below. The shapes are West Indian manatees, and on the coldest days, hundreds of them crowd into the spring run. During the winter season, park staff count the animals each morning.",
+"Manatees, which are distant relatives of elephants, look as though they would be well protected from the cold. Adults usually weigh around 1,000 pounds and can grow to about 10 feet long. But much of that bulk is stomach and intestines, not fat, and manatees have a slow metabolism. When the water drops below about 68 degrees Fahrenheit, they can develop a serious illness called cold stress.",
+"Springs offer a solution. Water flowing up from Florida's underground aquifer stays near 72 degrees all year, no matter how cold the air becomes. During the winter, manatees travel from rivers and coastal waters to these natural warm-water refuges. Some also gather in the warm water released by power plants.",
+"Once the weather warms, the manatees spread out again to feed. They are plant eaters and spend much of the day grazing on seagrass and other water plants, eating about 10 percent of their body weight each day. When seagrass beds die off, manatees can struggle to find enough food.",
+"Manatees have few natural predators, but they face other dangers. Many are injured each year in collisions with boats, and propeller scars are so common that researchers use them to tell individual manatees apart. In response, Florida has created slow-speed zones in waters where manatees are common, and the state asks boaters to watch for the swirls on the surface that show a manatee is below."]},
+flight:{title:"Two Paths to the Sky",parts:[
+{h:"Passage 1: The First Flight",paras:[
+"On December 17, 1903, on a windy beach near Kitty Hawk, North Carolina, Orville Wright lay flat on the lower wing of a wooden airplane and opened the throttle while his brother Wilbur ran alongside to steady the wing. The machine rose, wobbled and stayed in the air for 12 seconds, traveling 120 feet. It was the first powered, controlled flight of an airplane.",
+"Orville and his brother Wilbur had no college degrees and no government funding. They ran a bicycle shop in Dayton, Ohio, and used what they knew about balance and lightweight machines to design their aircraft. They tested about 200 wing shapes in a homemade wind tunnel before they got the design right, and they chose Kitty Hawk because its strong, steady winds and soft sand made it a good place to test their machines. Later that same day, Wilbur flew for 59 seconds and covered 852 feet."]},
+{h:"Passage 2: Queen Bess",paras:[
+"When Bessie Coleman decided she wanted to fly, no flight school in the United States would accept her, because she was both Black and a woman. Coleman did not give up. She worked as a manicurist in Chicago, saved her money, and studied French at night. In 1920 she sailed to France, where a flight school agreed to train her.",
+"In June 1921 she earned an international pilot's license, becoming the first African American woman to hold one. Back home, Coleman became a popular stunt pilot, thrilling crowds with loops and figure eights that earned her the nickname \"Queen Bess,\" and she refused to perform at shows that would not admit Black spectators. Her dream was to open a flight school so that others would not face the barriers she had. She died in a plane accident in Jacksonville, Florida, in 1926, before she could open it, but she was the bravest pilot of her time."]}]},
+hurston:{title:"Eatonville's Storyteller",paras:[
+"Zora Neale Hurston grew up in Eatonville, Florida, one of the first towns in the United States founded and governed by Black Americans. Her father served as mayor, and the front porch of the town's general store was a stage where neighbors traded tall tales, jokes and songs. Young Zora listened to all of it.",
+"As an adult, Hurston studied anthropology at Barnard College in New York, learning how to record the traditions of different communities. She studied under Franz Boas, one of the most respected anthropologists of his time. She returned to the South with a notebook and, later, recording equipment, collecting folktales, songs and sayings that might otherwise have been forgotten. Her book Mules and Men, published in 1935, gathered many of these stories.",
+"Hurston also wrote fiction. Her most famous novel, Their Eyes Were Watching God, appeared in 1937. Written in the voices of the people she had grown up among, it follows a woman's search for independence and love. Its main character, Janie Crawford, tells her story to a friend on a porch, much like the storytellers of Eatonville. Some critics of the time dismissed the book, but readers today consider it one of the great American novels.",
+"Despite her talent, Hurston struggled with money for much of her life. Near the end, she worked as a substitute teacher and wrote for a local newspaper to support herself. She died in Fort Pierce, Florida, in 1960 and was buried in an unmarked grave. In 1973, the writer Alice Walker traveled to Fort Pierce, found the cemetery, and placed a marker on the site. Walker's essays about Hurston sparked new interest in her work, and her books returned to classrooms across the country.",
+"Today, Eatonville holds a yearly festival in Hurston's honor, celebrating the porch stories that first taught her the power of words."]},
+tryout:{title:"The Tryout",paras:[
+"Andre had practiced the trumpet solo every night for three weeks, but as he waited outside the band room, the notes seemed to scatter like birds from a power line. He wiped his palms on his jeans and ran through the fingerings silently, but his mind kept jumping ahead to the high note near the end, the one that had given him trouble all month. Through the door he could hear Kayla finishing her audition, every note clean and sure.",
+"\"Next,\" called Mr. Ortiz. Andre walked in, lifted his trumpet, and began. The first few measures went well. Then, on the high note he had practiced a hundred times, his lip slipped and the sound cracked like a dropped plate. Someone in the hallway laughed.",
+"Andre lowered his trumpet. For a moment he thought about walking out. Instead, he took a breath, nodded to Mr. Ortiz, and started the passage again from the beginning. This time he held the high note until it rang through the room.",
+"When he finished, Mr. Ortiz wrote something on his clipboard. \"Most people panic after a mistake like that,\" he said. \"You didn't. That tells me more than a perfect run would have.\" Andre nodded, not sure whether that was good news or bad, and packed up his trumpet slowly, replaying the cracked note in his head.",
+"The list went up on Friday. Andre's name was second, right below Kayla's. Kayla caught up with him at the bike rack and told him his second try had sounded great. \"I would have walked out,\" she admitted. He would not have the solo this year, but he had earned a seat in the top section. Walking home, he found himself humming the passage, already planning how he would practice that high note."]},
+bookmobile:{title:"The Library on Wheels",paras:[
+"In the early 1900s, many families in rural America lived miles from the nearest library. A trip to town could take most of a day, and farm work left little time for it. Libraries at the time were found mostly in cities and large towns. For children in rural areas, a new book was a rare treat.",
+"Mary Lemist Titcomb wanted to change that. She was the librarian of the Washington County Free Library in Hagerstown, Maryland. She had already sent boxes of books to general stores and post offices around the county, but she noticed that many people were still not being reached.",
+"In 1905 she came up with a new idea. If people could not come to the library, the library would go to them. Titcomb had a wagon built with shelves on the outside, filled it with books, and hired a driver with a team of horses. The wagon traveled country roads, stopping at farmhouses so that families could choose books and return the ones they had finished.",
+"The book wagon was a success. Families looked forward to its visits, and the number of people borrowing books grew. The original wagon was destroyed in 1910 when a train struck it at a railroad crossing, but the library soon replaced it with a motor truck. Other libraries copied the idea. Over time, the horses were replaced by trucks and, later, by buses with shelves inside.",
+"Today these libraries on wheels are called bookmobiles. Many now carry laptops and internet hotspots as well as books, and they visit schools, senior centers and neighborhoods far from a library building. More than a hundred years later, Titcomb's simple idea still brings reading to people who need it."]},
+turtles:{title:"A Night on the Beach",paras:[
+"Every summer, Florida's beaches become nurseries. From about May through October, female sea turtles crawl out of the ocean, usually at night, to lay their eggs in the sand. Florida hosts more nesting sea turtles than any other state, and the most common visitor is the loggerhead. Green turtles and leatherbacks also nest on Florida beaches, though in smaller numbers.",
+"The nesting process takes about an hour. The female drags her heavy body above the high-tide line and uses her back flippers to dig a hole shaped like a jug. She lays around 100 eggs, each about the size of a ping-pong ball, then covers them with sand and returns to the sea. She will not come back to care for them.",
+"The eggs incubate in the warm sand for about two months. The temperature of the sand even shapes the hatchlings: warmer nests produce more females, while cooler nests produce more males. When the hatchlings break out of their shells, they usually wait until night, when the sand is cooler, to dig their way to the surface. Then they scramble toward the water.",
+"How do they know which way to go? Hatchlings move toward the brightest horizon. On a natural beach, that is the open sky over the ocean, where light from the moon and stars reflects off the water. But bright lights from homes, streets and hotels can confuse them. Instead of heading to the sea, hatchlings may crawl toward a parking lot or a road, where many are lost.",
+"To protect them, many coastal communities have lighting rules during nesting season. Residents are asked to turn off outdoor lights or use special turtle-friendly bulbs, close their curtains at night, and fill in holes they dig on the beach. These simple steps give the hatchlings a better chance of reaching the waves."]},
+morgan:{title:"The Inventor Who Kept People Safe",paras:[
+"Garrett Morgan had only an elementary school education, but he never stopped learning. Born in Kentucky in 1877 to parents who had been enslaved, he moved to Ohio as a teenager and found work repairing sewing machines. He was so skilled at taking machines apart and improving them that he soon opened his own repair shop in Cleveland.",
+"Morgan's curiosity led him to invent. In 1914 he patented a \"safety hood,\" a breathing device that allowed a person to enter a room filled with smoke or gas. A tube hung down from the hood toward the floor, where the air was cleaner, letting the wearer breathe while moving through danger. Morgan traveled to sell his invention, sometimes demonstrating it himself by walking into a tent filled with thick smoke and coming out unharmed minutes later.",
+"In 1916 his invention faced a real test. An explosion trapped a crew of workers in a tunnel being dug beneath Lake Erie. Rescuers who rushed in were overcome by gas. Morgan and his brother put on safety hoods, entered the tunnel, and carried out survivors. Yet newspapers gave much of the credit to others, and some buyers canceled their orders once they learned that the inventor was Black.",
+"Morgan kept working. After seeing a crash between a car and a horse-drawn carriage at an intersection, he designed a traffic signal with an added warning position, so that drivers would have time to stop before cross traffic began to move. He patented it in 1923 and later sold the rights to General Electric.",
+"Morgan's ideas are often linked to the breathing equipment firefighters wear today and to the warning phase built into modern traffic signals. His story shows that a person's greatest gift may be the willingness to notice a problem and refuse to ignore it."]},
+leaves:{title:"The Hidden Colors of Fall",paras:[
+"Each autumn in the northern United States, hillsides that were green all summer turn red, orange and gold. Many people assume that cold weather \"paints\" the leaves. In fact, many of those colors were there all along.",
+"A leaf's green color comes from chlorophyll, the substance plants use to capture sunlight and turn it into food. During spring and summer, trees constantly use up and replace chlorophyll, producing so much of it that its green hides every other color in the leaf. But leaves also contain yellow and orange substances called carotenoids, the same pigments that give carrots their color.",
+"As days grow shorter in the fall, trees begin preparing for winter. They gradually stop making chlorophyll, and the green that remains breaks down. As the green fades, the yellows and oranges that were hidden underneath finally show through.",
+"Reds and purples are different. They come from pigments called anthocyanins, which many trees make only in the fall, using sugars trapped in their leaves. Weather plays a large role in how much of these pigments a tree produces. A stretch of sunny days followed by cool, but not freezing, nights tends to produce the most brilliant reds. A warm, cloudy autumn often leads to duller colors, and an early hard freeze can end the show almost overnight.",
+"Eventually, a layer of cells forms where each leaf's stem meets its branch, sealing off the leaf. The leaf dries, loosens and falls, and the tree rests until spring. The brief display, then, is not a sign that the tree is dying, but a sign that it is getting ready to survive the winter. Most evergreens, such as pines, skip this process altogether; their narrow, waxy needles lose little water, so they can stay green through the cold months."]},
+mose:{title:"Freedom at Fort Mose",paras:[
+"In the 1700s, Florida belonged to Spain, while the colonies to the north, including Carolina, belonged to Great Britain. The two empires were rivals, and that rivalry created an unusual opportunity for enslaved people in the British colonies.",
+"Spain's king offered freedom to enslaved people who escaped from the British colonies and reached Spanish Florida, as long as they joined the Catholic Church and agreed to help defend the colony. This policy dated back to 1693. The offer was not purely generous. Spain wanted to weaken its rival, and every person who escaped meant a loss for British plantation owners and a new defender for Florida.",
+"Word of the offer spread, and men, women and children made the dangerous journey south through forests and swamps. In 1738, the Spanish governor set aside land about two miles north of St. Augustine for a settlement of free Black people. It was called Gracia Real de Santa Teresa de Mose, known today as Fort Mose. Historians recognize it as the first legally sanctioned free Black settlement in what is now the United States.",
+"The settlers built homes, planted crops and formed a militia. Their leader, Francisco Menéndez, had himself escaped slavery in Carolina. When British forces from Georgia attacked in 1740, the Fort Mose militia helped Spanish troops drive them back, though the original fort was badly damaged in the fighting.",
+"The settlement was rebuilt and lasted until 1763, when Spain gave Florida to Britain and the residents of Fort Mose left with the Spanish for Cuba. For many years the site was nearly forgotten, until archaeologists began excavating it in the 1980s and uncovered remains of the rebuilt fort. Today it is a state park and a National Historic Landmark, where visitors can learn about the people who risked everything for freedom."]},
+school:{title:"Should School Start Later?",parts:[
+{h:"Passage 1",paras:[
+"For decades, many American high schools have started classes before 7:30 a.m. Yet a growing body of research suggests that early start times work against the very students they are meant to serve. During the teenage years, the body's internal clock shifts. The brain begins releasing melatonin, the hormone that signals sleepiness, later at night than it did in childhood, so most teenagers cannot easily fall asleep before about 11 p.m. When the alarm rings at 6 a.m., they are cut off from the eight to ten hours of sleep that experts recommend for their age.",
+"In 2014, the American Academy of Pediatrics urged middle and high schools to start no earlier than 8:30 a.m. Districts that have moved their schedules later have reported better attendance and fewer students falling asleep in class. Starting school later is not about coddling teenagers. It is about matching the school day to the way their bodies actually work."]},
+{h:"Passage 2",paras:[
+"Few people would argue that teenagers should get less sleep. But pushing back the start of the high school day is not as simple as resetting a clock. Many districts use the same buses for several schools, so a later high school start can force elementary students to wait at bus stops in the dark or require the purchase of expensive new buses.",
+"A later dismissal also cuts into the after-school jobs that many students rely on and pushes sports practices later into the evening, which means students arrive home later and may simply go to bed later. Families who depend on older children to care for younger siblings after school would also be affected. Before making such a change, districts should weigh these costs carefully and consider other ways to help students sleep, such as limiting late-night screen use and teaching healthy sleep habits."]}]},
+coral:{title:"When Reefs Turn White",paras:[
+"From a distance, a healthy coral reef looks like an underwater garden, but corals are not plants. Each coral is a colony of tiny animals called polyps, many no larger than a pencil eraser. What gives most reef-building corals their color, and much of their food, is a partnership with microscopic algae that live inside their tissues.",
+"This relationship is symbiotic, meaning both partners benefit. The coral provides the algae with shelter and the compounds they need for photosynthesis. In return, the algae use sunlight to produce sugars, supplying much of the energy the coral needs to grow and to build the limestone skeletons that form the reef itself.",
+"The partnership, however, is delicate. When ocean water stays even a degree or two warmer than normal for several weeks, the stressed corals expel the algae. Without them, the coral's tissue becomes nearly transparent, revealing the white skeleton beneath. This is known as bleaching. A bleached coral is not dead, but it is starving, and if the heat continues, it may die.",
+"Florida's Coral Reef, which stretches along the Florida Keys, is the only living coral barrier reef in the continental United States. In the summer of 2023, a severe marine heat wave pushed water temperatures in parts of the Keys to record highs, and scientists observed widespread bleaching. Some teams took the dramatic step of removing young corals from nurseries in the ocean and moving them to tanks on land until the water cooled.",
+"Bleaching is not always the end of the story. If temperatures return to normal quickly enough, corals can take in algae again and slowly recover their color. Scientists are also working to grow and replant corals that tolerate heat better. Still, most researchers agree that the long-term future of reefs depends on how warm the oceans become."]},
+banneker:{title:"The Almanac Maker",paras:[
+"In 1753, a young farmer in Maryland named Benjamin Banneker built a clock. This might not sound remarkable, except that he had never seen a clock like it before, and he carved nearly every part, including the gears, from wood. Working from a borrowed pocket watch and his own calculations, he produced a timepiece that reportedly kept accurate time for decades.",
+"Banneker was born free in 1731, at a time when most Black people in Maryland were enslaved. He attended a small country school for a few seasons, but most of his learning came from his own relentless curiosity. Later in life, a neighbor lent him books on astronomy and a set of instruments, and Banneker, by then in his late fifties, taught himself to calculate the positions of the stars and planets and to predict eclipses.",
+"In 1791 he was hired to assist in surveying the boundaries of the new federal capital that would become Washington, D.C. That same year he completed the calculations for an almanac, a yearly book of astronomical tables, weather predictions and practical information that farmers relied on. His almanacs were published for several years and sold widely.",
+"Before the first edition appeared, Banneker sent a handwritten copy of his calculations to Thomas Jefferson, then the secretary of state, along with a long letter. In it, he pointed out the contradiction between the words of the Declaration of Independence, which Jefferson had written, and the continued enslavement of Black Americans. He offered his own work as evidence against the widespread claim that Black people lacked intellectual ability. Jefferson replied politely, but his actions on slavery did not change.",
+"The exchange of letters was soon published and drew wide attention. More than two centuries later, it stands as a reminder that Banneker measured not only the movements of the heavens but also the distance between a nation's ideals and its practices."]}
+};
+
+const L=[
+{id:"l1",n:"Lesson 1",wk:"Week 1",t:"Main idea, summary and theme",sub:"The big picture: what the whole selection is about",
+learn:"Summary and main-idea questions ask what the <b>whole</b> selection (or one paragraph) is mostly about. A good summary covers the beginning, middle and end in one sentence. A <b>theme</b> is the life lesson underneath, and it should apply to people in general, not just to this one story.",
+stems:["Which of the following statements is the best summary of this selection?","Paragraph 3 is mainly about —","Which detail best supports the idea that … ?","Which of the following is the best description of the theme of this selection?"],
+steps:["Read the first and last sentence of each paragraph again. The official PERT study guide recommends this to find each paragraph's main idea.","Before you look at the choices, say the main idea to yourself in one sentence.","Test every choice: does it cover the whole selection, or just one paragraph?"],
+traps:["<b>Too narrow:</b> a true detail from one paragraph dressed up as the main idea","<b>Too broad:</b> a claim bigger than anything the passage says","<b>Sounds right:</b> a true fact from the real world that the passage never says"],
+qs:[
+{p:"bethune",k:"Summary",s:"Which of the following statements is the best summary of this selection?",o:["Mary McLeod Bethune sold sweet potato pies to pay for a school in Daytona Beach.","Mary McLeod Bethune grew up picking cotton on her family's farm in South Carolina.","Despite a childhood with few opportunities, Mary McLeod Bethune gained an education and built a school and a career devoted to opening doors for others.","Bethune-Cookman University was formed when two schools merged in 1923."],a:2,
+tip:"A summary has to cover the whole selection. Check each choice: does it include her childhood (paragraph 1) AND her later life (paragraph 6)?",
+why:"Choice C is the only one that covers every part of the selection: her hard childhood, her education, the school she founded and her national work. The other three are each true, but each comes from a single paragraph.",
+w:["True, but it comes only from paragraph 3. Too narrow.","True, but it comes only from paragraph 1. Too narrow.","Covers paragraphs 1 through 6. This is the summary.","True, but it comes only from paragraph 4. Too narrow."]},
+{p:"bethune",k:"Main idea of a paragraph",s:"Paragraph 3 is mainly about —",o:["why Bethune moved to Florida.","how Bethune started her school with very few resources.","what subjects Bethune's students studied.","how Bethune met President Roosevelt."],a:1,
+tip:"Reread only paragraph 3. Most of its sentences describe one thing. What is it?",
+why:"Nearly every sentence in paragraph 3 describes the school's tiny start: $1.50, five students, crate desks, elderberry ink and pie sales. That is how she started with very few resources.",
+w:["The paragraph says she moved, but it never explains why.","Every detail in the paragraph supports this.","Subjects are never mentioned. Don't add facts that aren't there.","Roosevelt appears in paragraph 6, not paragraph 3."]},
+{p:"bethune",k:"Supporting detail",s:"Which detail from the selection best supports the idea that Bethune valued learning even as a child?",o:["She was the fifteenth of seventeen children.","Her parents had been enslaved.","Ink at her school came from crushed elderberries.","In the evenings she taught her brothers and sisters what she had learned."],a:3,
+tip:"The question has two key words: <i>valued learning</i> and <i>as a child</i>. The right detail must match both.",
+why:"Teaching her brothers and sisters every evening shows she cared about learning while she was still a child. That matches both parts of the question.",
+w:["This is about her family's size, not about learning.","This is about her background, not about learning.","This is about learning, but it happened when she was an adult running a school.","It shows she valued learning, and she did it as a child."]},
+{p:"bethune",k:"Theme",s:"Which of the following is the best description of the theme of this selection?",o:["Education can create opportunity, even when resources are scarce.","Children from large families are the happiest.","Success depends mostly on luck.","Living in a city offers more chances than living on a farm."],a:0,
+tip:"A theme is a lesson about life that the whole story teaches. Ask yourself: what does Bethune's life prove?",
+why:"Bethune began with almost nothing, got an education and built a school from $1.50. Her whole life shows that education creates opportunity even when money is short.",
+w:["The whole selection supports this lesson.","The passage never says her family was happy, and this ignores most of the selection.","The passage stresses her hard work and walking to school, not luck.","The passage never compares cities and farms."]}]},
+
+{id:"l2",n:"Lesson 2",wk:"Week 1",t:"Organization and how events connect",sub:"Sequence, cause and effect, and signal words",
+learn:"These questions ask how a selection is built and how ideas connect. The common patterns are <b>time order or sequence</b>, <b>cause and effect</b>, <b>compare and contrast</b> and <b>problem and solution</b>. Signal words give the pattern away: <i>first, then, once</i> (sequence); <i>because, as a result</i> (cause and effect); <i>however, but, instead</i> (contrast).",
+stems:["How is the information in this selection organized?","According to the selection, why does … ?","In paragraph 4, the word However signals that the author is about to —","Based on the selection, … is most likely to happen when —"],
+steps:["Circle the signal words as you read: because, when, once, however, as a result.","For an organization question, label each paragraph in two or three words, then look at the pattern your labels make.","For a why or when question, find the sentence that answers it and match the choice to that sentence."],
+traps:["Picking a pattern from only one paragraph","Mixing up cause and effect (what happened first vs. what it led to)","Choosing an answer with words from the passage that answers a different question"],
+qs:[
+{p:"hurricane",k:"Organization",s:"How is the information in paragraphs 2 and 3 organized?",o:["As a comparison of two kinds of storms","In the order that the stages happen, from thunderstorms to a hurricane","As a list of opinions about the weather","As a problem followed by a solution"],a:1,
+tip:"Look for time and order words: <i>begins, when, as it rises, once, at its center</i>. What do they tell you?",
+why:"The paragraphs follow a storm step by step: thunderstorms, warm water, rising air, low pressure, spinning, then 74 mph winds and an eye. That is sequence, or time order.",
+w:["Only one kind of storm is described.","Words like begins, when and once mark steps in order.","The paragraphs give facts, not opinions.","No problem is solved in these paragraphs. Preparing for storms comes in paragraph 5."]},
+{p:"hurricane",k:"Cause and effect",s:"According to the selection, why does the air in a forming storm begin to rotate?",o:["The eye pulls the air toward it.","Cool air sinks when it moves over land.","The Earth's spinning turns the incoming air.","Storm surge pushes the air ashore."],a:2,
+tip:"\"According to the selection\" means the answer is stated. Find the word <i>rotate</i> in paragraph 3 and read the sentence before it.",
+why:"Paragraph 3 begins with \"Because the Earth is spinning, the incoming air does not travel in a straight line,\" and then says it begins to rotate. The word because points straight to the cause.",
+w:["The eye forms after the storm is already spinning. That's an effect, not the cause.","Land weakens a storm (paragraph 4). It doesn't make it spin.","\"Because the Earth is spinning\" is the stated cause.","Storm surge is seawater pushed ashore. It has nothing to do with rotation."]},
+{p:"hurricane",k:"Relationships between sentences",s:"In paragraph 4, the word However signals that the author is about to —",o:["give an example of cooler water.","list the steps of a storm in order.","repeat the main idea of paragraph 3.","show that a weakening storm can still cause harm."],a:3,
+tip:"<i>However</i> is a contrast word. The sentence before it says the storm weakens. What would be the opposite idea?",
+why:"The sentence before says the storm is weakening. However turns the reader to the opposite point: it can still be dangerous. Contrast words always point to a change in direction.",
+w:["However doesn't introduce examples. For example does.","However doesn't introduce steps. First and next do.","However signals a change, not a repeat.","Weakening, then still dangerous: that's the contrast."]},
+{p:"hurricane",k:"When events happen",s:"Based on the selection, a hurricane is most likely to weaken when it —",o:["moves onto land.","forms an eye at its center.","passes over warm tropical water.","reaches winds of 74 miles per hour."],a:0,
+tip:"Find the paragraph about weakening. What cuts off the storm's fuel?",
+why:"Paragraph 4 says moving over cooler water or onto land cuts off the warm, moist air that fuels the storm.",
+w:["Land cuts off the storm's fuel.","An eye forms as the storm gets stronger.","Warm water makes a storm stronger. That's the opposite.","74 mph is when it becomes a hurricane, not when it weakens."]}]},
+
+{id:"l3",n:"Lesson 3",wk:"Week 1",t:"Words and phrases in context",sub:"Vocabulary, figurative language and connotation",
+learn:"The PERT asks what a word or phrase means <b>as it is used</b> in the passage. That is often not the word's most common meaning. You'll also see <b>figurative language</b> (sayings, similes, metaphors) and <b>connotation</b> (the feeling a word carries, like <i>steady</i> vs. <i>stiff</i>).",
+stems:["As it is used in this selection, the word secure means —","In paragraph 1, the phrase … suggests that —","He most likely means that —","The words … show that the character —"],
+steps:["Cover the word. Reread the sentence and the one before and after it.","Put your own simple word in the blank.","Plug each choice into the sentence. The right one keeps the meaning of the passage."],
+traps:["<b>The dictionary trap:</b> the most common meaning of the word, which doesn't fit this sentence","Taking a saying literally (apples, trees, birds)","Ignoring the feeling of the moment around the word"],
+qs:[
+{p:"market",k:"Figurative language",s:"In paragraph 3, the man says, \"the apple doesn't fall far from the tree.\" He most likely means that Danielle —",o:["sells better apples than strawberries.","is a lot like her grandfather.","should move the stand closer to the trees.","has made a mistake with the prices."],a:1,
+tip:"This is a saying, not a fact about fruit. What did Danielle just do that Walter always did?",
+why:"Right after Danielle offers a taste the way her grandfather always did, the man grins. The saying means children are like their parents or grandparents, so he's telling her she's like Walter.",
+w:["Taking the saying literally. There are no apples at her stand.","He just saw her do what Walter does. This is the meaning of the saying.","Literal again. Sayings mean something else.","He grins and buys two cartons. He isn't pointing out a mistake."]},
+{p:"market",k:"Word in context",s:"As it is used in paragraph 3, the word unreadable means —",o:["poorly written.","very pleased.","difficult to figure out.","angry."],a:2,
+tip:"The dictionary trap is here. Unreadable can describe handwriting, but here it describes his <i>expression</i>. Then he breaks into a grin. What was his face like before that?",
+why:"While he chewed, Danielle couldn't tell what he thought. His face was hard to figure out. Then he grinned, which shows his feelings had been hidden until that moment.",
+w:["The dictionary trap. His face isn't writing.","He shows he's pleased only after, when he grins.","His face didn't show what he was thinking.","Nothing shows anger. He grins next."]},
+{p:"market",k:"Phrase meaning",s:"In paragraph 1, the phrase \"her stomach a knot of nerves\" suggests that Danielle feels —",o:["hungry.","sick from something she ate.","confident.","anxious."],a:3,
+tip:"Think about the situation: it's her first day running the stand alone. What would a knot of nerves feel like?",
+why:"It's her first day in charge, and \"nerves\" is the clue word. A knotted stomach is how nervousness feels, so she's anxious.",
+w:["Nothing in the paragraph is about food or hunger.","She hasn't eaten anything. It's a figure of speech.","Nerves means the opposite of confident.","Nerves on her first day in charge means anxious."]},
+{p:"market",k:"Connotation",s:"In paragraph 4, the author says Danielle kept her voice \"steady\" and her smile \"bright.\" These words show that Danielle —",o:["stayed calm and friendly even though she was nervous.","did not notice the long line.","was bored by the customers.","wanted to go home early."],a:0,
+tip:"Look at the beginning of that same sentence: her hands trembled, BUT… What does the contrast tell you?",
+why:"\"Her hands trembled, but she kept her voice steady\": the word but shows that she controlled her nerves. Steady and bright both carry a positive, calm and friendly feeling.",
+w:["Nervous on the inside, calm and friendly on the outside.","The sentence starts with the line growing long. She noticed.","Bright is a warm word, not a bored one.","Nothing suggests this, and she looks forward to next Saturday."]}]},
+
+{id:"l4",n:"Lesson 4",wk:"Week 2",t:"Author's purpose and tone",sub:"Why the author wrote it and how the author feels",
+learn:"<b>Purpose</b> is why the author wrote: to <b>inform or explain</b>, to <b>describe</b> a person or event, to <b>persuade</b>, or to <b>entertain</b> with a story. On the PERT, many passages are about real people, and the purpose is usually to describe or explain what the person did. <b>Tone</b> is the author's attitude, which you can tell from word choice.",
+stems:["The author's main purpose in writing this selection was to —","The writer of this selection seems to view … with a feeling of —","Why does the author include the information in paragraph 1?","The phrase … suggests that … was —"],
+steps:["Ask: after reading, what does the author want me to know or do?","Persuading needs a request or an argument (should, must, we need). If there isn't one, the purpose is to inform or describe.","For tone, collect two or three words the author uses about the subject, positive or negative, and match their feeling."],
+traps:["Picking persuade when the author only gives facts","Picking a purpose that fits one paragraph but not the whole selection","Choosing an extreme tone word (furious, thrilled) when the writing is calmer"],
+qs:[
+{p:"douglas",k:"Author's purpose",s:"The author's main purpose in writing this selection was to —",o:["explain how canals are built.","persuade readers to visit Everglades National Park.","describe how Marjory Stoneman Douglas helped protect the Everglades.","compare the Everglades with other wetlands."],a:2,
+tip:"Most of the selection is about one person. Is the author asking you to DO anything, or telling you ABOUT someone?",
+why:"Paragraphs 2 through 4 describe Douglas's book, her fight against the airport and her lifelong work. The author describes and explains what she did and doesn't ask the reader to do anything.",
+w:["Canals are mentioned once and never explained.","The passage never asks readers to visit. No request means no persuasion.","This covers the whole selection.","No other wetlands are mentioned."]},
+{p:"douglas",k:"Tone toward the subject",s:"The writer of this selection seems to view Douglas with a feeling of —",o:["pity.","admiration.","suspicion.","amusement."],a:1,
+tip:"Collect the author's words about Douglas: <i>saw something different</i>, <i>did not stop</i>, <i>could not ignore</i>, <i>highest civilian honor</i>. Are they positive or negative?",
+why:"The author highlights Douglas's vision, her energy at 79 and her national honor, and closes by saying people still learn from her. Every choice of words is positive and respectful, which is admiration.",
+w:["Nothing presents her as weak or sad.","The author's word choices praise her throughout.","The author never questions her honesty.","The \"small woman in a wide-brimmed hat\" detail is warm, not a joke. She is still the one officials couldn't ignore."]},
+{p:"douglas",k:"Purpose of a part",s:"Why does the author include the information in paragraph 1?",o:["To explain how farms are planted","To describe Douglas's childhood","To argue that more canals should be built","To show how many people viewed the Everglades before Douglas's work"],a:3,
+tip:"Paragraph 2 begins, \"Marjory Stoneman Douglas saw something different.\" Different from what?",
+why:"Paragraph 1 sets up the old view: the Everglades as a swamp to drain. That gives Douglas something to be different from in paragraph 2. Opening paragraphs often set up a contrast.",
+w:["Farms are mentioned only as a goal of draining.","Douglas isn't in paragraph 1 at all.","The author reports this view and doesn't argue for it. The rest of the passage pushes against it.","It sets up the contrast with Douglas's view."]},
+{p:"douglas",k:"Word choice and tone",s:"The phrase \"whom officials learned they could not ignore\" in paragraph 3 suggests that Douglas was —",o:["persistent and influential.","rude to government officials.","unknown to the public.","easily discouraged."],a:0,
+tip:"Read the list right before the phrase: speeches, letters, meetings, for three decades. What kind of person keeps doing that?",
+why:"She kept speaking, writing and showing up for thirty years until officials had to listen. That's persistent (she kept going) and influential (people in power paid attention).",
+w:["Thirty years of effort that officials had to respect.","Not being ignorable comes from persistence. Nothing says she was rude.","Officials knew her well, and she won a national medal.","She started this fight at 79 and kept going for decades."]}]},
+
+{id:"l5",n:"Lesson 5",wk:"Week 2",t:"Details, evidence and inference",sub:"What the text says, and what it proves",
+learn:"There are three related skills. <b>Explicit detail</b> questions (\"According to the selection…\") have the answer stated in the passage; go find it. <b>Evidence</b> questions ask which detail best supports an idea. <b>Inference</b> questions ask what must be true based on clues, even though it isn't said word for word.",
+stems:["According to the selection, …","Which detail from the selection best supports the idea that … ?","It can be inferred that …","Which conclusion is best supported by paragraph 4?"],
+steps:["\"According to\" means don't guess. Scan for the key word from the question and reread that sentence.","For evidence, restate the idea in your own words and pick the detail that proves THAT idea.","For inference, ask what the clues add up to. If you have to imagine a fact the passage never gives, the choice is wrong."],
+traps:["A number or word copied from the passage but attached to the wrong fact","A detail that's true but supports a different idea","An inference that goes too far beyond the clues"],
+qs:[
+{p:"manatee",k:"Explicit detail",s:"According to the selection, at what water temperature can manatees begin to suffer from cold stress?",o:["72°F","About 80°F","Below about 68°F","Below freezing"],a:2,
+tip:"There are two numbers in this passage that look alike. Find the words <i>cold stress</i> and use the number in THAT sentence.",
+why:"Paragraph 2 says that when the water drops below about 68 degrees Fahrenheit, manatees can develop cold stress.",
+w:["72°F is the temperature of the springs, where manatees go to stay safe. That's the right number for the wrong fact.","No 80°F temperature appears anywhere in this passage.","Stated in paragraph 2.","The passage never mentions freezing."]},
+{p:"manatee",k:"Evidence",s:"Which detail from the selection best supports the idea that manatees are not well protected from the cold?",o:["Adults can grow to about 10 feet long.","Much of their bulk is stomach and intestines, not fat.","They eat about 10 percent of their body weight each day.","Visitors count them from a boardwalk."],a:1,
+tip:"What normally keeps a big animal warm? The right detail explains why this big animal is NOT warm.",
+why:"Fat keeps animals warm. The passage says manatees' size is mostly stomach and intestines, not fat, which explains why they're poorly protected from cold.",
+w:["Size alone doesn't explain cold. The passage says they look protected but aren't.","No fat means little insulation.","This is about eating, not cold.","This is about visitors, not protection from cold."]},
+{p:"manatee",k:"Inference",s:"It can be inferred that manatees gather near some power plants because the plants —",o:["provide seagrass for food.","are located near the ocean.","protect them from boats.","release water that is warmer than the surrounding water."],a:3,
+tip:"Paragraph 3 is all about warm-water refuges. Read the last sentence carefully.",
+why:"Paragraph 3 says some manatees gather in the warm water released by power plants. The paragraph is about escaping the cold, so the reason is the warm water.",
+w:["Food is in paragraph 4. Plants aren't described as a food source.","Location is never given as the reason.","Boat protection comes from slow-speed zones (paragraph 5).","The warm water is stated in paragraph 3."]},
+{p:"manatee",k:"Conclusion",s:"Which conclusion is best supported by paragraph 4?",o:["A loss of seagrass could threaten manatees.","Manatees prefer to eat fish.","Manatees stop eating during the summer.","Seagrass grows only in springs."],a:0,
+tip:"A supported conclusion connects facts that are actually in the paragraph. What happens \"when seagrass beds die off\"?",
+why:"Manatees depend on seagrass, eat large amounts of it every day, and struggle when seagrass beds die off. Together these facts support the conclusion that losing seagrass threatens them.",
+w:["Paragraph 4's facts add up to this.","They're plant eaters. That's the opposite.","They spread out to feed when it warms up.","Nothing says where seagrass grows."]}]},
+
+{id:"l6",n:"Lesson 6",wk:"Week 2",t:"Comparing texts, facts and opinions",sub:"Two passages, one topic, and judging claims",
+learn:"Some PERT questions ask how two people, events or passages are <b>alike or different</b>. Others ask you to tell a <b>fact</b> (can be proven) from an <b>opinion</b> (a judgment, often with words like <i>best, bravest, should, beautiful</i>), or to pick the detail that best supports a claim.",
+stems:["In what way were … alike?","How is Passage 2 different from Passage 1?","Which statement from the selection is an opinion?","Which detail best supports the idea that … ?"],
+steps:["With two passages, write a three-word summary of each before answering.","For alike: the right answer must be true of BOTH. Check it against each passage separately.","For opinion: ask whether someone could check it with a record or a date. If not, it's an opinion."],
+traps:["A choice true of only one of the two passages","Mixing up details between the passages","Thinking an important or impressive fact is an opinion"],
+qs:[
+{p:"flight",k:"Comparing",s:"In what way were the Wright brothers and Bessie Coleman alike?",o:["They succeeded in aviation without the advantages many others had.","They learned to fly in France.","They opened their own flight schools.","They performed in stunt shows across the country."],a:0,
+tip:"Check each choice against Passage 1 and then Passage 2. It must be true of both.",
+why:"The Wrights had no college degrees or government funding. Coleman was turned away by every American flight school. Both reached their goals without the usual advantages.",
+w:["True of both passages.","Only Coleman trained in France.","Coleman dreamed of a school but died before opening it, and the Wrights ran a bicycle shop.","Only Coleman did stunt flying."]},
+{p:"flight",k:"Contrasting",s:"How is Passage 2 different from Passage 1?",o:["Passage 2 gives exact flight times and distances.","Passage 2 describes how a wind tunnel works.","Passage 2 focuses on obstacles a person faced because of who she was.","Passage 2 takes place before 1903."],a:2,
+tip:"Your three-word summaries help here. Passage 1 is about <i>how they built it</i>. Passage 2 is about…?",
+why:"Passage 2 centers on Coleman being turned away for being Black and a woman and how she got past it. Passage 1 focuses on the technical achievement.",
+w:["Times and distances (12 seconds, 120 feet) are in Passage 1.","The wind tunnel is in Passage 1.","Barriers and how she overcame them run through Passage 2.","Passage 2 takes place from 1920 to 1926, after 1903."]},
+{p:"flight",k:"Fact or opinion",s:"Which statement from Passage 2 is an opinion?",o:["In June 1921 she earned an international pilot's license.","She worked as a manicurist in Chicago.","She died in a plane accident in Jacksonville, Florida, in 1926.","She was the bravest pilot of her time."],a:3,
+tip:"Which statement could you NOT check in a record? Look for a judgment word.",
+why:"\"Bravest\" is a judgment. People can disagree, and no record can prove it. The other three can be checked with dates and documents.",
+w:["Can be checked with a date and a document. That's a fact.","Can be checked. That's a fact.","Can be checked with a date and place. That's a fact.","\"Bravest\" is a judgment word. That's an opinion."]},
+{p:"flight",k:"Evidence for a claim",s:"Which detail from Passage 1 best supports the idea that the Wright brothers succeeded through careful testing?",o:["They ran a bicycle shop in Dayton, Ohio.","They tested about 200 wing shapes in a homemade wind tunnel.","The first flight took place on a windy beach.","Orville lay flat on the lower wing."],a:1,
+tip:"Key words: <i>careful testing</i>. Which choice is actually about testing?",
+why:"Testing about 200 wing shapes before choosing a design is careful testing, so it directly supports the claim.",
+w:["This shows their background, not testing.","About 200 tests is the proof.","This is the setting, not testing.","This describes how he flew, not testing."]}]}
+];
+
+const EX={
+l1:[
+{p:"bethune",k:"Main idea of a paragraph",s:"Paragraph 5 is mainly about —",o:["how Bethune raised support to keep her school open.","why tourists visited Daytona Beach in the winter.","how the Procter & Gamble company began.","what subjects Bethune taught her students."],a:0,
+tip:"Reread paragraph 5 alone. The first sentence usually names the topic, and the rest of the sentences give examples of it.",
+why:"The first sentence says keeping the school open took constant effort. Knocking on doors, writing letters and winning over donors like James Gamble are all examples of that.",
+w:["Every sentence in the paragraph supports this.","Tourists are mentioned only as possible donors.","The company is named only to say who James Gamble was.","Subjects are never mentioned."]},
+{p:"bethune",k:"Supporting detail",s:"Which detail from the selection best supports the idea that Bethune was resourceful when she started her school?",o:["She was born in 1875 in Mayesville, South Carolina.","Desks were made from discarded crates, and ink came from crushed elderberries.","In 1923 the school merged with the Cookman Institute.","She founded the National Council of Negro Women in 1935."],a:1,
+tip:"Resourceful means finding clever ways to make do with what you have. Which choice shows her making do?",
+why:"Making desks from thrown-away crates and ink from berries is the definition of resourceful: using what was available when there was no money.",
+w:["This is background, not resourcefulness.","Making do with crates and berries shows resourcefulness.","This is about the school's growth, not about how she started it.","This is a later achievement, not about starting the school."]}],
+l2:[
+{p:"hurricane",k:"Explicit detail",s:"According to paragraph 5, what is the difference between a hurricane watch and a hurricane warning?",o:["A watch is issued only for Category 1 storms.","A warning is issued after the storm has passed.","A watch means hurricane conditions are possible; a warning means they are expected.","A watch is issued by satellites, and a warning is issued by aircraft."],a:2,
+tip:"The question tells you exactly where to look: paragraph 5. Find the words watch and warning and compare what each one means.",
+why:"Paragraph 5 says a watch is issued when hurricane conditions are possible within about 48 hours, and a warning when they are expected within about 36 hours.",
+w:["Categories are mentioned, but not as the difference between a watch and a warning.","Both are issued before the storm arrives, to give people time to prepare.","Stated in paragraph 5: possible vs. expected.","Satellites and aircraft track storms. Forecasters issue watches and warnings."]},
+{p:"hurricane",k:"Cause and effect",s:"According to the selection, what causes the surrounding air to rush toward a forming storm?",o:["The eye of the storm forms first.","Storm surge pushes the air inland.","Satellites change the air pressure.","Rising warm air leaves an area of low pressure near the water."],a:3,
+tip:"Find the words \"rushes in\" in paragraph 2 and read what comes right before them.",
+why:"Paragraph 2 says the rising air leaves behind an area of low pressure, and the surrounding air rushes in to fill the gap. The low pressure is the cause.",
+w:["The eye forms later, after the storm is spinning.","Storm surge is seawater, and it comes when a storm reaches land.","Satellites only watch storms.","Stated in paragraph 2."]}],
+l3:[
+{p:"market",k:"Word in context",s:"As it is used in paragraph 2, the word drifting means —",o:["floating on water.","moving slowly and casually.","leaving in a hurry.","falling asleep."],a:1,
+tip:"Customers in a market aisle can't float. Picture early-morning shoppers. How do they move?",
+why:"Customers at seven in the morning wander slowly down the aisle. Here, drifting means moving slowly and casually, not floating.",
+w:["The dictionary trap. There's no water in the aisle.","Fits shoppers wandering down an aisle.","They're arriving, not leaving.","Nothing in the sentence is about sleep."]},
+{p:"market",k:"Figurative language",s:"In paragraph 5, the grandfather says, \"Sounds like you've got the touch.\" He means that Danielle —",o:["hurt her hand at the market.","touched the fruit too much.","should call him more often.","has a natural skill for running the stand."],a:3,
+tip:"He says this right after hearing how well her day went. Is he talking about her hands, or about something else?",
+why:"After hearing about her successful day, he's praising her. \"Having the touch\" is a saying that means having a natural talent for something.",
+w:["Taking the saying literally.","Literal again. Nothing says she handled the fruit badly.","He's chuckling with pride, not complaining.","This is what the saying means."]}],
+l4:[
+{p:"douglas",k:"Purpose of a detail",s:"Why does the author include the detail that Douglas founded Friends of the Everglades \"at the age of 79\"?",o:["To suggest that she was too old to make a difference","To explain why the airport was never completed","To emphasize her determination at an age when many people have retired","To compare her with other writers of her time"],a:2,
+tip:"Authors choose details on purpose. What does starting a big fight at 79 tell you about a person?",
+why:"Most people have retired by 79. Mentioning her age shows how determined she was, which matches the admiring tone of the whole selection.",
+w:["The rest of the paragraph shows she made a big difference.","Her age doesn't explain the airport.","Her age highlights her determination.","No other writers are mentioned."]},
+{p:"douglas",k:"Tone",s:"The tone of the final paragraph is best described as —",o:["hopeful.","bitter.","humorous.","doubtful."],a:0,
+tip:"Find the words that look ahead: \"efforts… continue,\" \"carried forward.\" Is the author looking ahead with worry or with hope?",
+why:"The paragraph honors her and says her work continues through people who learned from her. That forward-looking, positive ending is hopeful.",
+w:["Positive and forward-looking.","Nothing in the paragraph is angry or resentful.","The paragraph is serious, not joking.","It says the work continues, with no doubt expressed."]}],
+l5:[
+{p:"manatee",k:"Explicit detail",s:"According to the selection, how can boaters tell that a manatee may be below the surface?",o:["They can hear the manatee calling.","Buoys mark every manatee.","The water turns gray.","Swirls appear on the surface."],a:3,
+tip:"An \"according to\" question. Find the word boaters in paragraph 5 and read to the end of the sentence.",
+why:"Paragraph 5 says the state asks boaters to watch for swirls on the surface that show a manatee is below.",
+w:["Sound is never mentioned.","Buoys are never mentioned.","\"Gray shapes\" appears in paragraph 1, but it describes the manatees, not the water.","Stated in paragraph 5."]},
+{p:"manatee",k:"Inference",s:"Based on the selection, the number of manatees at Blue Spring is probably highest when —",o:["the air outside is coldest.","the seagrass is growing fastest.","boats are moving most slowly.","summer has just begun."],a:0,
+tip:"Connect paragraph 1 (\"on the coldest days\") with paragraph 3 (springs stay warm). When would manatees need the spring most?",
+why:"Paragraph 1 says hundreds crowd in on the coldest days, and paragraph 3 explains that the springs stay warm when the air is cold. So the most manatees come when it's coldest.",
+w:["Supported by paragraphs 1 and 3.","Seagrass is about feeding, which happens after they leave the springs.","Boat speed has nothing to do with the springs.","They spread out to feed when the weather warms."]}],
+l6:[
+{p:"flight",k:"Comparing",s:"Both passages show that —",o:["flying was safer in the early 1900s than it is today.","persistence can help people overcome obstacles.","France was the center of early aviation.","a bicycle shop is the best place to learn about flight."],a:1,
+tip:"Find a lesson that fits BOTH stories. What did the Wrights and Coleman each have to do to succeed?",
+why:"The Wrights tested about 200 wing shapes, and Coleman worked, saved, learned French and went abroad after being turned away. Both show persistence overcoming obstacles.",
+w:["Neither passage compares safety then and now, and Coleman died in an accident.","True of both passages.","Only Passage 2 involves France.","Only Passage 1 mentions the bicycle shop."]},
+{p:"flight",k:"Evidence",s:"Which detail from Passage 2 best supports the idea that Coleman wanted to help others?",o:["She studied French at night.","She thrilled crowds with loops and figure eights.","Her dream was to open a flight school so that others would not face the barriers she had.","She sailed to France in 1920."],a:2,
+tip:"Key words: <i>help others</i>. Which choice is about other people, not just about Coleman herself?",
+why:"Wanting to open a school so others wouldn't face the same barriers is directly about helping others.",
+w:["This helped her, not others.","This entertained crowds. It isn't about helping them.","Directly about helping others.","This was a step toward her own goal."]}]
+};
+
+const TB=[
+{p:"tryout",lvl:-1,qs:[
+{b:-1,r:"l2",k:"Setting",s:"Where does most of this story take place?",o:["On a stage at a concert","In Andre's home","At a music store","In a school band room"],a:3,
+why:"Andre waits outside the band room, auditions inside it and talks with Mr. Ortiz there.",w:["It's an audition, not a concert.","Only the walk home happens outside school.","No store appears.","Paragraphs 1 to 4 happen there."]},
+{b:0,r:"l3",k:"Figurative language",s:"In paragraph 1, the notes \"seemed to scatter like birds from a power line.\" This comparison suggests that Andre —",o:["was distracted by birds outside.","was nervous and having trouble holding on to the music in his mind.","wanted to play a different song.","had never practiced the solo."],a:1,
+why:"Birds scattering means things flying away in every direction. As he waits nervously, the notes he practiced feel like they're flying out of his head.",w:["Taking the simile literally.","Nerves are making the music feel scattered.","Nothing suggests this.","He practiced every night for three weeks."]},
+{b:-1,r:"l5",k:"Character and motivation",s:"Why does Mr. Ortiz seem impressed by Andre?",o:["Andre played every note perfectly the first time.","Andre played louder than Kayla.","Andre recovered calmly after a mistake.","Andre chose a harder song than the others."],a:2,
+why:"Mr. Ortiz says most people panic after a mistake but Andre didn't, and that this tells him more than a perfect run would have.",w:["His note cracked the first time.","Volume is never compared.","Stated in what Mr. Ortiz says.","Song choice is never mentioned."]},
+{b:0,r:"l1",k:"Theme",s:"Which of the following is the best description of the theme of this selection?",o:["How you respond to a mistake can matter more than the mistake itself.","Natural talent is more important than practice.","Competition ruins friendships.","Teachers only reward students who never make mistakes."],a:0,
+why:"Andre's comeback after the cracked note is what earns Mr. Ortiz's respect and a top seat.",w:["The whole story supports this lesson.","He practiced for weeks and plans to keep practicing.","Kayla and Andre have no conflict.","Mr. Ortiz rewards him after a mistake. That's the opposite."]},
+{b:-1,r:"l2",k:"Sequence of events",s:"What happens right after Andre's high note cracks?",o:["Kayla begins her audition.","Mr. Ortiz stops the audition.","The list goes up on Friday.","Andre thinks about leaving, then starts the passage over."],a:3,
+why:"Paragraph 3 comes right after the crack: he lowers his trumpet, thinks about walking out, then starts again.",w:["Kayla had already finished.","Mr. Ortiz doesn't stop him.","That happens days later.","This is the next event."]},
+{b:-1,r:"l5",k:"Character's feelings",s:"At the end of the story, Andre feels —",o:["angry at Mr. Ortiz.","determined to keep improving.","embarrassed and ready to quit.","jealous of Kayla."],a:1,
+why:"He hums the passage on the way home and is already planning how to practice the high note.",w:["Nothing shows anger.","Planning his practice shows determination.","He's planning to practice, not quit.","No jealousy is shown."]}]},
+{p:"bookmobile",lvl:-1,qs:[
+{b:-1,r:"l1",k:"Summary",s:"Which of the following statements is the best summary of this selection?",o:["In 1905, Mary Lemist Titcomb created a book wagon that brought library books to rural families, an idea that grew into today's bookmobiles.","Farm work left rural families little time to travel to town.","Many bookmobiles now carry laptops and internet hotspots.","Titcomb was a librarian in Hagerstown, Maryland."],a:0,
+why:"Only A covers the problem, Titcomb's solution and its legacy. The others are single details.",w:["Covers the whole selection.","Paragraph 1 only. Too narrow.","Paragraph 5 only. Too narrow.","Paragraph 2 only. Too narrow."]},
+{b:-1,r:"l5",k:"Explicit detail",s:"According to the selection, what did Titcomb do before she created the book wagon?",o:["She drove a bus to schools.","She sent boxes of books to general stores and post offices.","She built a new library building.","She taught at a country school."],a:1,
+why:"Paragraph 2 says she had already sent boxes of books to general stores and post offices.",w:["Buses came much later.","Stated in paragraph 2.","Never mentioned.","Never mentioned."]},
+{b:0,r:"l2",k:"Cause and effect",s:"Why did Titcomb come up with the idea for the book wagon?",o:["The library had more books than it could store.","Horses were cheaper than trucks.","General stores refused to keep her books.","Many people who lived far from town were still not being reached."],a:3,
+why:"Paragraph 2 ends by saying many people were still not being reached, and paragraph 3 begins with her new idea. The problem led to the solution.",w:["Never mentioned.","Trucks replaced horses later. That's not why she started.","The stores did take her books.","The problem in paragraph 2 led to the idea."]},
+{b:0,r:"l3",k:"Word in context",s:"As it is used in paragraph 4, the word copied means —",o:["wrote down word for word.","made a duplicate on a machine.","used the same idea themselves.","argued against."],a:2,
+why:"Other libraries \"copied the idea\" by starting book wagons of their own, so here copied means used the same idea.",w:["The dictionary trap. Nothing was written down.","There's no machine here.","Fits \"copied the idea.\"","The opposite of what happened."]}]},
+{p:"turtles",lvl:-1,qs:[
+{b:-1,r:"l5",k:"Explicit detail",s:"According to the selection, about how long do the eggs stay in the sand before hatching?",o:["About one hour","About two weeks","About two months","About one year"],a:2,
+why:"Paragraph 3 says the eggs incubate in the warm sand for about two months.",w:["One hour is how long nesting takes. That's the right number for the wrong fact.","Not stated.","Stated in paragraph 3.","Not stated."]},
+{b:-1,r:"l2",k:"Organization",s:"How is the information in paragraphs 2 and 3 organized?",o:["As a problem followed by a solution","In time order, from laying the eggs to the hatchlings reaching the water","As a comparison of two kinds of turtles","As a list of opinions about beaches"],a:1,
+why:"The paragraphs follow the steps in order: digging, laying, covering, incubating, hatching, then heading to the water.",w:["The problem and solution come in paragraphs 4 and 5.","Steps in order.","Only one kind of turtle is described.","These paragraphs give facts."]},
+{b:0,r:"l2",k:"Cause and effect",s:"According to the selection, why can bright lights be dangerous to hatchlings?",o:["The lights can lead hatchlings away from the ocean.","The lights heat the sand.","The lights scare the mother turtles.","The lights attract birds."],a:0,
+why:"Paragraph 4 says hatchlings move toward the brightest horizon, so bright lights on land can lead them toward roads instead of the sea.",w:["Stated in paragraph 4.","Never mentioned.","The passage is about hatchlings here, not mothers.","Never mentioned."]},
+{b:0,r:"l4",k:"Purpose of a part",s:"The main purpose of paragraph 5 is to —",o:["describe how hatchlings find the ocean.","argue that beaches should close in the summer.","compare different kinds of sea turtles.","explain steps communities take to protect hatchlings."],a:3,
+why:"Paragraph 5 lists lighting rules, curtains and filling in holes, all ways to protect hatchlings.",w:["That's paragraph 4.","No one argues for closing beaches.","Only loggerheads are named.","Every sentence in paragraph 5 supports this."]}]},
+{p:"hurston",lvl:0,qs:[
+{b:0,r:"l1",k:"Summary",s:"Which of the following statements is the best summary of this selection?",o:["Zora Neale Hurston's father served as mayor of Eatonville.","Alice Walker placed a marker on Hurston's grave in 1973.","Raised among storytellers in Eatonville, Hurston preserved Black folklore and wrote celebrated books, and her work was rediscovered after her death.","Their Eyes Were Watching God was published in 1937."],a:2,
+why:"Only C covers the whole selection, from her childhood through her career to her rediscovery. The rest are single details.",w:["Paragraph 1 only. Too narrow.","Paragraph 4 only. Too narrow.","Covers the whole selection.","Paragraph 3 only. Too narrow."]},
+{b:-1,r:"l2",k:"Organization",s:"How is the information in this selection organized?",o:["In time order, from Hurston's childhood to her legacy today","As a list of problems and their solutions","As a comparison of two writers","As a series of opinions about novels"],a:0,
+why:"The selection moves from childhood (paragraph 1) to her studies and books, her death, and the festival today. That's time order.",w:["Childhood, then career, then death, then today.","There is no problem-and-solution pattern.","Walker appears in one paragraph. It isn't a comparison.","It's mostly facts about Hurston's life."]},
+{b:0,r:"l3",k:"Word in context",s:"As it is used in paragraph 3, the word dismissed means —",o:["sent home.","rejected as unimportant.","praised.","explained."],a:1,
+why:"\"Some critics dismissed the book, BUT readers today consider it great.\" The word but signals the opposite of great, so they treated it as unimportant.",w:["The dictionary trap (dismissed from class).","The contrast with \"great\" makes this the meaning.","This is the opposite, and the word but rules it out.","Doesn't fit the contrast."]},
+{b:-1,r:"l5",k:"Explicit detail",s:"According to the selection, what did Hurston do after studying anthropology?",o:["She became mayor of Eatonville.","She moved to New York to open a bookstore.","She founded a yearly festival.","She collected folktales, songs and sayings in the South."],a:3,
+why:"Paragraph 2 says she returned to the South and collected folktales, songs and sayings.",w:["Her father was mayor.","Never mentioned.","Eatonville holds the festival in her honor. She didn't found it.","Stated in paragraph 2."]},
+{b:1,r:"l5",k:"Inference",s:"It can be inferred from paragraph 4 that, at the time of her death, Hurston's work —",o:["was taught in schools across the country.","had been largely forgotten.","had made her wealthy.","was more popular in Europe."],a:1,
+why:"Clues: she struggled with money, had an unmarked grave, and her books \"returned\" to classrooms only after Walker sparked \"new interest.\" Together these mean her work had been forgotten.",w:["They returned to classrooms later, after 1973.","Unmarked grave plus \"new interest\" later means forgotten.","She struggled with money.","Europe is never mentioned."]},
+{b:0,r:"l4",k:"Tone toward the subject",s:"The writer of this selection seems to view Hurston with a feeling of —",o:["respect.","disappointment.","confusion.","impatience."],a:0,
+why:"Words like \"talent,\" \"one of the great American novels\" and \"the power of words\" are respectful and positive.",w:["Positive word choices throughout.","The author is sad about her struggles but never disappointed in her.","The writing is clear and sure.","Nothing suggests impatience."]}]},
+{p:"morgan",lvl:0,qs:[
+{b:0,r:"l1",k:"Theme",s:"Which of the following is the best description of the theme of this selection?",o:["Noticing problems and working to solve them can make a lasting difference, even when recognition is unfair.","Inventors usually become wealthy and famous.","Only a formal education leads to success.","Machines are more reliable than people."],a:0,
+why:"Morgan saw problems (smoke, intersection crashes), solved them, and kept going despite unfair treatment. The last paragraph states this idea directly.",w:["Fits the whole selection and its final sentence.","He was denied credit, and wealth isn't discussed.","He had only an elementary education. That's the opposite.","Not supported."]},
+{b:1,r:"l5",k:"Inference",s:"It can be inferred from paragraph 3 that some buyers canceled their orders because of —",o:["problems with how the hood worked.","racial prejudice against Morgan.","the high price of the hood.","damage from the tunnel explosion."],a:1,
+why:"The orders were canceled \"once they learned that the inventor was Black.\" The hood had just saved lives, so the only reason given is prejudice.",w:["The hood had just worked in a real rescue.","The timing (\"once they learned\") points to prejudice.","Price is never mentioned.","The explosion didn't affect buyers' orders."]},
+{b:0,r:"l4",k:"Purpose of a detail",s:"Why does the author include the detail about Morgan walking into a tent filled with thick smoke?",o:["To explain how tents were made at the time","To suggest that Morgan was careless","To show how Morgan proved to buyers that his invention worked","To describe the tunnel under Lake Erie"],a:2,
+why:"He did this while traveling to sell the hood. Walking out unharmed proved to buyers that it worked.",w:["Tents aren't the point.","It was a planned demonstration, not carelessness.","The detail is about selling and proving the hood.","The tunnel comes in paragraph 3."]},
+{b:1,r:"l3",k:"Phrase meaning",s:"As it is used in paragraph 3, the phrase \"overcome by gas\" means that the rescuers were —",o:["defeated in a contest.","able to get past the gas.","surprised by the smell.","made weak or helpless by breathing the gas."],a:3,
+why:"The rescuers rushed in without protection and needed rescuing themselves. The gas overpowered them, which made them helpless.",w:["The dictionary trap. There's no contest.","The opposite. They needed Morgan to save them.","Not supported.","Fits the situation in paragraph 3."]}]},
+{p:"leaves",lvl:0,qs:[
+{b:0,r:"l2",k:"Cause and effect",s:"According to the selection, why do yellow and orange colors appear in the fall?",o:["Cold weather creates them.","Trees absorb them from the soil.","The green chlorophyll breaks down and no longer hides them.","Sugars in the leaf turn yellow."],a:2,
+why:"Paragraph 3 says that as the green fades, the yellows and oranges that were hidden underneath show through.",w:["Paragraph 1 says this is a common mistake.","Never mentioned.","Stated in paragraph 3.","Sugars are linked to reds (paragraph 4), not yellows."]},
+{b:1,r:"l2",k:"Relationships between sentences",s:"Paragraph 4 begins, \"Reds and purples are different.\" This sentence signals that the author will —",o:["explain that red and purple colors form in a different way than yellow and orange.","repeat the information in paragraph 3.","list the steps a leaf takes before it falls.","give an opinion about which colors are most beautiful."],a:0,
+why:"\"Different\" sets up a contrast: yellows were hidden all along, but reds are newly made in the fall from sugars.",w:["The paragraph explains anthocyanins, a different process.","\"Different\" signals contrast, not repetition.","Falling leaves come in paragraph 5.","No opinion is given."]},
+{b:1,r:"l5",k:"Inference",s:"Based on paragraph 4, which fall would most likely produce the brightest red leaves?",o:["A warm, cloudy fall","A fall with sunny days and cool nights that stay above freezing","A fall with an early hard freeze","A fall with heavy rain every day"],a:1,
+why:"Paragraph 4 says sunny days followed by cool, but not freezing, nights produce the most brilliant reds.",w:["This leads to duller colors.","Matches paragraph 4 exactly.","A hard freeze can end the show.","Rain is never mentioned."]},
+{b:0,r:"l4",k:"Author's purpose",s:"The author's main purpose in writing this selection was to —",o:["persuade readers to visit forests in the fall.","tell a story about a single tree.","compare carrots and leaves.","explain why leaves change color in autumn."],a:3,
+why:"Every paragraph explains part of the process, from chlorophyll to carotenoids, anthocyanins and leaf fall.",w:["No request to visit.","There is no story or character.","Carrots appear once as an example.","Covers the whole selection."]}]},
+{p:"mose",lvl:0,qs:[
+{b:0,r:"l1",k:"Summary",s:"Which of the following statements is the best summary of this selection?",o:["Spain and Great Britain were rivals in the 1700s.","Francisco Menéndez led the militia at Fort Mose.","Fort Mose, a settlement founded by people who escaped slavery to Spanish Florida, helped defend the colony and is honored today as a historic site.","Fort Mose was located about two miles north of St. Augustine."],a:2,
+why:"Only C covers the reason for the settlement, its history and its legacy.",w:["Paragraph 1 only. Too narrow.","Paragraph 4 only. Too narrow.","Covers the whole selection.","Paragraph 3 only. Too narrow."]},
+{b:1,r:"l4",k:"Purpose of a detail",s:"Why does the author say that Spain's offer \"was not purely generous\"?",o:["To show that Spain also benefited by weakening its rival","To argue that the settlers did not truly want freedom","To explain the rules of the Catholic Church","To suggest that the offer was never carried out"],a:0,
+why:"The next sentence explains it: Spain wanted to weaken Britain, so each escape hurt its rival and gave Florida a new defender.",w:["The following sentence explains Spain's gain.","Settlers risked dangerous journeys for freedom.","Church rules aren't explained.","The settlement was actually founded."]},
+{b:0,r:"l5",k:"Explicit detail",s:"According to the selection, what happened to the residents of Fort Mose in 1763?",o:["They moved north to Georgia.","They left with the Spanish for Cuba.","They became British citizens.","They rebuilt the fort for the first time."],a:1,
+why:"Paragraph 5 says that in 1763, when Spain gave Florida to Britain, the residents left with the Spanish for Cuba.",w:["Georgia was where the attackers came from.","Stated in paragraph 5.","They left when Britain took over.","The rebuilding happened before 1763."]},
+{b:1,r:"l3",k:"Word in context",s:"As it is used in paragraph 3, the word sanctioned means —",o:["punished.","secretly built.","forgotten.","officially approved."],a:3,
+why:"The Spanish governor set aside the land, so the settlement was officially approved. Sanction can also mean a penalty, which is the dictionary trap here.",w:["The dictionary trap. A sanction can be a penalty, but not here.","The governor set aside land openly.","Forgetting came much later.","The governor's approval makes this the meaning."]}]},
+{p:"school",lvl:1,qs:[
+{b:0,r:"l6",k:"Comparing",s:"On which point do the authors of both passages agree?",o:["Schools should start at 8:30 a.m.","Teenagers need enough sleep.","New buses are too expensive to buy.","After-school jobs are unimportant."],a:1,
+why:"Passage 1 argues teens need more sleep, and Passage 2 begins, \"Few people would argue that teenagers should get less sleep.\" They agree on that.",w:["Only Passage 1 supports this.","Both passages accept this.","Only Passage 2 raises bus costs.","Passage 2 says students rely on these jobs."]},
+{b:1,r:"l5",k:"Evidence",s:"Which detail from Passage 1 best explains why early start times leave many teenagers short on sleep?",o:["Many high schools have started classes before 7:30 a.m.","The American Academy of Pediatrics urged later start times.","Teenagers' bodies release melatonin later at night, so they cannot easily fall asleep before about 11 p.m.","Starting school later is not about coddling teenagers."],a:2,
+why:"The question asks WHY. Late melatonin means a late bedtime, so a 6 a.m. alarm cuts their sleep short. That's the explanation.",w:["This states the schedule but doesn't explain the sleep loss.","This is a recommendation, not an explanation.","This explains the cause.","This is the author's opinion, not an explanation."]},
+{b:1,r:"l6",k:"Comparing arguments",s:"How would the author of Passage 2 most likely respond to the final sentence of Passage 1?",o:["By agreeing and urging an immediate change","By claiming that teenagers need less sleep than adults","By saying that the research on melatonin is false","By arguing that the practical costs of the change must also be weighed"],a:3,
+why:"Passage 2 doesn't dispute the science. It says the change isn't simple and that districts should weigh costs like buses, jobs and sports first.",w:["Passage 2 urges caution, not immediate change.","Passage 2 says no one wants teens to sleep less.","Passage 2 never challenges the science.","Matches the end of Passage 2."]},
+{b:1,r:"l3",k:"Word in context",s:"As it is used in Passage 1, the word coddling means —",o:["treating someone too gently or protecting them too much.","punishing someone strictly.","teaching someone a skill.","waking someone up early."],a:0,
+why:"The author says later start times are \"not about coddling\" but about biology. Coddling means babying or overprotecting.",w:["Fits the contrast with \"the way their bodies actually work.\"","The opposite.","Doesn't fit.","Doesn't fit."]}]},
+{p:"coral",lvl:1,qs:[
+{b:0,r:"l3",k:"Word in context",s:"As it is used in paragraph 2, the word symbiotic describes a relationship in which —",o:["one partner harms the other.","both partners benefit.","the partners compete for food.","one partner lives on land."],a:1,
+why:"The paragraph defines it: \"symbiotic, meaning both partners benefit.\" Watch for definitions right after a hard word.",w:["The opposite of what the paragraph describes.","Defined right in the sentence.","They share, not compete.","Both live in the ocean."]},
+{b:1,r:"l2",k:"Cause and effect",s:"According to the selection, what causes coral to turn white?",o:["Corals expel their algae when water stays too warm, revealing the white skeleton.","The algae grow too quickly and cover the coral.","Sunlight bleaches the skeleton over many years.","Sand from storms coats the reef."],a:0,
+why:"Paragraph 3: warm water stresses the corals, they expel the algae, and the clear tissue shows the white skeleton underneath.",w:["Cause and effect, stated in paragraph 3.","The algae leave. They don't overgrow.","Never stated.","Never stated."]},
+{b:0,r:"l5",k:"Explicit detail",s:"Based on the selection, why did scientists move young corals to tanks on land in 2023?",o:["To show the corals to visitors","To sell the corals to aquariums","To protect the corals from dangerously warm water until it cooled","To remove the algae from the corals"],a:2,
+why:"Paragraph 4 says they moved them during the heat wave \"until the water cooled.\"",w:["Never mentioned.","Never mentioned.","Supported by paragraph 4.","Losing the algae is the harm, not the goal."]},
+{b:1,r:"l4",k:"Tone",s:"The tone of the final paragraph is best described as —",o:["completely hopeless.","cheerful and carefree.","angry.","cautiously hopeful."],a:3,
+why:"The paragraph mentions recovery and new research (hopeful), then adds \"Still,\" and a warning about warming oceans (cautious).",w:["It describes recovery and new research.","\"Still…\" adds a serious warning.","No angry words are used.","Hope plus a warning."]}]},
+{p:"banneker",lvl:1,qs:[
+{b:1,r:"l4",k:"Purpose of a part",s:"Why does the author begin the selection with the story of the wooden clock?",o:["To show early evidence of Banneker's skill and self-teaching","To explain how clocks were made in the 1700s","To argue that wooden clocks are better than metal ones","To introduce Thomas Jefferson"],a:0,
+why:"He built an accurate clock by himself from wood, which sets up the main point that he was a brilliant, self-taught mind.",w:["The opening sets up his talent.","Clockmaking in general isn't explained.","No such argument is made.","Jefferson appears in paragraph 4."]},
+{b:1,r:"l3",k:"Word in context",s:"As it is used in paragraph 2, the word relentless means —",o:["gentle.","never stopping.","careless.","uncertain."],a:1,
+why:"Most of his learning came from his own curiosity, and he was still teaching himself astronomy in his fifties. Curiosity that never quits is relentless.",w:["Doesn't fit a lifetime of self-teaching.","Fits his lifelong drive to learn.","The clock shows great care.","Doesn't fit."]},
+{b:1,r:"l5",k:"Inference",s:"In his letter to Jefferson, Banneker most likely included his almanac calculations in order to —",o:["ask Jefferson to sell the almanac for him.","request a government job.","prove that a Black man could do advanced intellectual work.","point out errors in Jefferson's own math."],a:2,
+why:"Paragraph 4 says he offered his own work as evidence against the claim that Black people lacked intellectual ability.",w:["Never mentioned.","Never mentioned.","Supported by paragraph 4.","Never mentioned."]},
+{b:1,r:"l3",k:"Figurative language",s:"In the final sentence, the phrase \"the distance between a nation's ideals and its practices\" refers to —",o:["the length of the boundaries of Washington, D.C.","the distance between the stars and planets.","the time between editions of the almanac.","the gap between the promise of equality and the reality of slavery."],a:3,
+why:"This is figurative. The \"distance\" isn't measured in miles. It's the gap Banneker described between the Declaration's words and slavery.",w:["Taking the phrase literally.","Literal again.","Doesn't fit the phrase.","Connects to the contradiction in paragraph 4."]}]}
+];
+
+L.forEach(l=>{l.ex=EX[l.id]||[]});
+const RULE={
+"Summary":"A summary covers the whole selection. Cross out any choice that comes from just one paragraph.",
+"Main idea of a paragraph":"The first sentence of a paragraph usually names its topic. The right answer matches what MOST of its sentences are about.",
+"Supporting detail":"Match both key words in the question. A detail can be true and still support a different idea.",
+"Theme":"A theme is a life lesson the whole story proves. It applies to people in general, not just to this character.",
+"Organization":"Label each paragraph in two or three words. The pattern your labels make is the answer.",
+"Cause and effect":"Look for because, so, as a result. The cause comes first, and the effect is what it leads to.",
+"Relationships between sentences":"Signal words point the way: however means contrast, for example means illustration, as a result means effect.",
+"When events happen":"Find the paragraph that discusses the event and match the choice to that sentence, not to a nearby one.",
+"Sequence of events":"Put the events in order on your fingers. \"Right after\" means the very next event.",
+"Setting":"Setting is where most of the action happens, not where one moment happens.",
+"Figurative language":"Sayings and comparisons never mean exactly what they say. Ask what they show about the person or moment.",
+"Word in context":"Cover the word and put in your own. Watch for the dictionary trap: the common meaning that doesn't fit this sentence.",
+"Phrase meaning":"Read the whole sentence around the phrase. The situation tells you the feeling.",
+"Connotation":"Words carry feelings. Match the positive or negative feeling of the words to the choice.",
+"Author's purpose":"No request means no persuasion. Facts about a person or process mean to describe, inform or explain.",
+"Tone toward the subject":"Collect two or three of the author's words about the subject. Their feeling is the tone.",
+"Tone":"Tone comes from word choice. Watch for turns like still, however and yet, which can make a tone mixed or cautious.",
+"Purpose of a part":"Ask how this part sets up or supports the rest. Openings often set up a contrast.",
+"Purpose of a detail":"Authors pick details on purpose. Ask what the detail shows about the person or idea.",
+"Word choice and tone":"Read the sentences around the phrase. The actions described explain the words.",
+"Explicit detail":"\"According to\" means the answer is written in the passage. Find the key word and reread that exact sentence.",
+"Evidence":"Restate the idea in your own words, then pick the detail that proves THAT idea, not a nearby one.",
+"Inference":"Add up the clues. If you have to imagine a fact the passage never gives, the choice is wrong.",
+"Conclusion":"A supported conclusion connects facts that are actually in the text.",
+"Comparing":"For alike or agree, the answer must be true of BOTH. Check each passage separately.",
+"Contrasting":"Write a three-word summary of each passage. The difference shows up in your summaries.",
+"Comparing arguments":"Find the second author's main concern. That is how they'd respond to the first author.",
+"Fact or opinion":"Could it be checked in a record? If not, especially with words like best or bravest, it's an opinion.",
+"Evidence for a claim":"Match the key words of the claim. The best evidence is specific and directly related.",
+"Character and motivation":"Look at what characters say and do. The reason is usually stated in dialogue.",
+"Character's feelings":"Actions show feelings. Look at what the character does at the moment the question asks about."
+};
+const K="kce-pert-reading-v3";let S={ans:{},test:null};
+try{const o=JSON.parse(localStorage.getItem(K));if(o)S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AB="ABCD",TL=30,PER=3,OFFICIAL="https://www.fldoe.org/schools/higher-ed/fl-college-system/academics/common-placement-testing.stml";
+const $=id=>document.getElementById(id);
+const app=$("app"),nb=$("navbar"),bk=$("back"),nx=$("next"),dots=$("dots"),sn=$("stepnum"),crumb=$("crumb");
+let view={v:"home"},pending=null,tipOpen=false,mtab="p",lastP=null;
+
+/* ---------- lessons ---------- */
+const key=(l,i)=>l.id+"-"+i, xkey=(l,i)=>l.id+"-x"+i;
+function coreDone(l){return l.qs.every((q,i)=>S.ans[key(l,i)]!==undefined)}
+function coreMiss(l){return l.qs.some((q,i)=>S.ans[key(l,i)]!==undefined&&S.ans[key(l,i)]!==q.a)}
+function needEx(l){return (coreDone(l)&&coreMiss(l))||l.ex.some((q,i)=>S.ans[xkey(l,i)]!==undefined)}
+function lsteps(l){const a=[{t:"learn"},{t:"strat"}];l.qs.forEach((q,i)=>a.push({t:"q",i}));if(needEx(l))l.ex.forEach((q,i)=>a.push({t:"x",i}));a.push({t:"done"});return a}
+function lscore(l){let a=0,c=0;l.qs.forEach((q,i)=>{const v=S.ans[key(l,i)];if(v!==undefined){a++;if(v===q.a)c++}});return{a,c,n:l.qs.length}}
+
+/* ---------- adaptive test ---------- */
+const prob=(t,b)=>1/(1+Math.exp(-(t-b)));
+const TQ=x=>TB[x.pi].qs[x.qi];
+function newTest(){S.test={seq:[],ans:[],theta:0,done:false};save()}
+function pickNext(){const T=S.test;const used=new Set(T.seq.map(x=>x.pi+"-"+x.qi));
+ const cnt=pi=>T.seq.filter(x=>x.pi===pi).length;
+ let pi=null;const last=T.seq[T.seq.length-1];
+ if(last&&cnt(last.pi)<PER&&TB[last.pi].qs.some((q,qi)=>!used.has(last.pi+"-"+qi)))pi=last.pi;
+ if(pi===null){let best=1e9;TB.forEach((P_,i)=>{if(cnt(i))return;const d=Math.abs(P_.lvl-T.theta);if(d<best-1e-9){best=d;pi=i}})}
+ if(pi===null)return false;
+ let qi=null,bd=1e9;TB[pi].qs.forEach((q,i)=>{if(used.has(pi+"-"+i))return;const d=Math.abs(q.b-T.theta);if(d<bd-1e-9){bd=d;qi=i}});
+ T.seq.push({pi,qi});save();return true}
+function answerTest(k,v){const T=S.test;if(T.ans[k]!==undefined)return;T.ans[k]=v;const q=TQ(T.seq[k]);const u=v===q.a?1:0;
+ const n=T.ans.filter(x=>x!==undefined).length;const K_=Math.max(.35,1/(1+.12*n));
+ T.theta=Math.max(-3,Math.min(3,T.theta+K_*(u-prob(T.theta,q.b))));save()}
+function estimate(){const T=S.test;let t=0;for(let it=0;it<40;it++){let g=-t,h=1;T.seq.forEach((x,k)=>{if(T.ans[k]===undefined)return;const q=TQ(x),p=prob(t,q.b);g+=((T.ans[k]===q.a?1:0)-p);h+=p*(1-p)});t=Math.max(-3,Math.min(3,t+g/h))}return t}
+function tsteps(){const a=[{t:"intro"}];for(let k=0;k<TL;k++)a.push({t:"tq",k});a.push({t:"res"});for(let k=0;k<TL;k++)a.push({t:"rev",k});return a}
+function tstats(){const T=S.test;const by={};let c=0,n=0;T.seq.forEach((x,k)=>{if(T.ans[k]===undefined)return;const q=TQ(x);n++;const ok=T.ans[k]===q.a;if(ok)c++;(by[q.r]=by[q.r]||{c:0,n:0});by[q.r].n++;if(ok)by[q.r].c++});return{c,n,by}}
+
+/* ---------- shared pieces ---------- */
+function passageHTML(id){const p=P[id];let n=0;const pr=ps=>ps.map(t=>`<p><sup>${++n}</sup><span>${esc(t)}</span></p>`).join("");
+ return `<div class="psg" tabindex="0" aria-label="Passage"><h3>${esc(p.title)}</h3>${p.parts?p.parts.map(x=>`<h4>${esc(x.h)}</h4>${pr(x.paras)}`).join(""):pr(p.paras)}</div>`}
+function feedback(q,v,lessonRef){const ok=v===q.a;const L_=lessonRef&&L.find(x=>x.id===lessonRef);
+ return `<div class="fb"><div class="v ${ok?"ok":"no"}">${ok?"✓ Correct":"✗ Not quite. The answer is "+AB[q.a]+"."}</div>
+ ${!ok?`<div><b>About your choice (${AB[v]}):</b> ${esc(q.w[v])}</div>`:""}
+ <h4>The logic</h4><div>${esc(q.why)}</div>
+ <h4>Every choice, checked</h4><ul class="why">${q.o.map((o,j)=>`<li class="${j===q.a?"c":""}"><b>${AB[j]}</b><span>${esc(q.w[j])}</span></li>`).join("")}</ul>
+ <h4>Takeaway for ${esc(q.k.toLowerCase())} questions</h4><div>${esc(RULE[q.k]||"Prove every answer with a sentence from the passage.")}</div>
+ ${L_?`<h4>Skill to review</h4><div>${L_.n}: ${esc(L_.t)}</div>`:""}</div>`}
+function qScreen(o){/* o:{q,pid,v,locked,show,tip,label,extra,testNote,ref} */
+ if(o.pid!==lastP){mtab="p";lastP=o.pid}
+ const sel=o.locked?o.v:pending;
+ return `<div class="mtabs"><button data-tab="p" aria-pressed="${mtab==="p"}">Passage</button><button data-tab="q" aria-pressed="${mtab==="q"}">Question</button></div>
+ <div class="qwrap ${mtab==="p"?"showp":"showq"}">${passageHTML(o.pid)}<div class="qside"><span class="qtag">${esc(o.q.k)}</span>${o.extra?`<span class="xp">Extra practice</span>`:""}<div class="kicker" style="margin:2px 0 0">${o.label}</div><div class="stem">${esc(o.q.s)}</div>
+ ${o.q.o.map((x,j)=>{let c="";if(o.show){if(j===o.q.a)c="right";else if(j===o.v)c="wrong"}else if(j===sel)c="pick";return `<button class="opt ${c}" data-j="${j}" ${o.locked?"disabled":""}><span class="L">${AB[j]}</span><span>${esc(x)}</span></button>`}).join("")}
+ ${o.tip&&!o.locked?`<button class="tipbtn" id="tipb" aria-expanded="${tipOpen}">💡 ${tipOpen?"Hide":"Show"} tip</button>${tipOpen?`<div class="tip">${o.q.tip}</div>`:""}`:""}
+ ${o.tip&&!o.locked&&pending!==null?`<button class="btn primary" id="lockb" style="margin-top:12px;width:100%">Lock in ${AB[pending]}</button>`:""}
+ ${o.show?feedback(o.q,o.v,o.ref):""}
+ ${o.testNote?`<div class="lock">${o.testNote}</div>`:""}
+ <div class="lock mtabhint">On a phone, tap <b>Passage</b> to reread.</div></div></div>`}
+
+/* ---------- home ---------- */
+function plan(){
+ if(S.test&&S.test.done){const st=tstats();const weak=L.map(l=>({l,s:st.by[l.id]})).filter(x=>x.s&&x.s.c<x.s.n).sort((a,b)=>(a.s.c/a.s.n)-(b.s.c/b.s.n)).slice(0,2);
+  if(!weak.length)return{t:"<b>Practice test: every skill strong.</b> Work the official study guide samples, then rest up for test day.",go:null,lab:"Study guide ↗",off:true};
+  return{t:`<b>Your plan:</b> your practice test showed the most misses in ${weak.map(x=>x.l.n+" ("+esc(x.l.t.toLowerCase())+")").join(" and ")}. Redo ${weak.length>1?"those lessons":"that lesson"}, then retake the practice test.`,go:L.indexOf(weak[0].l),lab:"Start "+weak[0].l.n}}
+ const nextL=L.findIndex(l=>!coreDone(l));
+ if(nextL>=0)return{t:`<b>Your plan:</b> next up is ${L[nextL].n}, ${esc(L[nextL].t.toLowerCase())}.`,go:nextL,lab:(lscore(L[nextL]).a?"Continue ":"Start ")+L[nextL].n};
+ return{t:"<b>Your plan:</b> all six lessons done. Take the full-length adaptive practice test.",go:"test",lab:S.test&&!S.test.done?"Resume practice test":"Start practice test"};
+}
+function home(){
+ const tot=L.reduce((s,l)=>s+l.qs.length,0),done=L.reduce((s,l)=>s+lscore(l).a,0);
+ const pl=plan();const pos=S.pos;
+ const resume=pos&&!(pos.v==="test"&&S.test&&S.test.done)?`<button class="btn" id="resume" style="margin-top:6px">↻ Resume where I left off</button>`:"";
+ const ts=S.test?(S.test.done?`Last result: ${tstats().c} of ${TL} correct`:`In progress: question ${Math.min(S.test.ans.filter(x=>x!==undefined).length+1,TL)} of ${TL}`):"Adaptive · 30 questions · untimed";
+ app.innerHTML=`<section class="screen"><div class="hero"><div>
+ <div class="kicker">Self-paced · about 30–40 minutes a lesson</div>
+ <h1 style="font-size:clamp(30px,5vw,44px)">PERT Reading Crash Course</h1>
+ <p class="lead">Six lessons and a full-length practice test, built on the same question types and passage styles as the official P.E.R.T. study guide. The lessons add extra practice when you miss a question, and the practice test adjusts its difficulty to you, like the real thing. Prepared by Mr. Jonathan.</p>
+ <div class="who"><div><label for="nm">Name</label><input id="nm" value="${esc(S.name||"")}" autocomplete="name"></div><div><label for="dt">Date started</label><input id="dt" type="date" value="${esc(S.date||"")}"></div></div>
+ <p class="muted" style="margin:0">Lessons: ${done} of ${tot} core questions answered</p>${resume}
+ </div><div class="facts">
+ <div class="fact"><b>30</b><span>multiple-choice questions, 25 scored and 5 unscored (you won't know which)</span></div>
+ <div class="fact"><b>No timer</b><span>Take as long as you need on every passage</span></div>
+ <div class="fact"><b>106</b><span>college-ready Reading score on a 50–150 scale</span></div>
+ <div class="fact"><b>Adaptive</b><span>Difficulty adjusts to your answers, and you can't go back to change one</span></div>
+ </div></div>
+ <div class="plan"><div class="pt">${pl.t}</div>${pl.go!==null||pl.off?`<button class="btn" id="plango">${pl.lab}</button>`:""}</div>
+ <div class="tiles">${L.map((l,i)=>{const s=lscore(l);const fin=s.a===s.n;return `<button class="tile ${fin?"done":""}" data-l="${i}"><span class="week">${l.wk}</span><span class="n">${l.n.toUpperCase()}</span><span class="t">${esc(l.t)}</span><span class="s">${s.a?`${s.c} of ${s.n} correct`+(fin?" ✓":` · ${s.a} answered`):esc(l.sub)}</span></button>`}).join("")}
+ <button class="tile final" id="ttile"><span class="week">Test week</span><span class="n">PRACTICE TEST</span><span class="t">Full-length adaptive practice test</span><span class="s">${ts}</span></button>
+ <button class="tile" id="otile"><span class="week">Test week</span><span class="n">OFFICIAL PRACTICE</span><span class="t">P.E.R.T. Student Study Guide</span><span class="s">Work the 10 official Reading samples after the practice test ↗</span></button></div>
+ </section>`;
+ nb.hidden=true;crumb.textContent="";
+ app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>openL(+b.dataset.l,0));
+ const tpos=()=>S.test?Math.min(S.test.ans.filter(x=>x!==undefined&&x!==null).length+1,TL):0;
+ $("ttile").onclick=()=>openT(S.test&&S.test.done?TL+1:tpos());
+ $("otile").onclick=()=>window.open(OFFICIAL,"_blank","noopener");
+ const pg=$("plango");if(pg)pg.onclick=()=>{if(pl.off)window.open(OFFICIAL,"_blank","noopener");else if(pl.go==="test")openT(tpos());else openL(pl.go,0)};
+ const rs=$("resume");if(rs)rs.onclick=()=>pos.v==="test"?openT(pos.st):openL(pos.li,pos.st);
+ const nm=$("nm"),dt=$("dt");nm.oninput=()=>{S.name=nm.value;save()};dt.oninput=()=>{S.date=dt.value;save()};
+}
+
+/* ---------- navigation ---------- */
+function openL(li,st){const sts=lsteps(L[li]);view={v:"l",li,st:Math.min(st,sts.length-1)};reset();S.pos={v:"l",li,st:view.st};save();render()}
+function openT(st){if(!S.test)newTest();if(st>=1&&st<=TL){while(S.test.seq.length<st&&pickNext());}view={v:"t",st};reset();S.pos={v:"test",st};save();render()}
+function reset(){pending=null;tipOpen=false;window.scrollTo(0,0)}
+function goHome(){view={v:"home"};render();window.scrollTo(0,0)}
+
+function render(){
+ if(view.v==="home"){home();return}
+ nb.hidden=false;let h="",canNext=true,backOK=true,sts,s;
+ if(view.v==="l"){
+  const l=L[view.li];sts=lsteps(l);s=sts[view.st];crumb.textContent=l.n;
+  if(s.t==="learn"){h=`<div class="kicker">${l.n} · ${l.wk}</div><h2 style="font-size:clamp(26px,4vw,36px)">${esc(l.t)}</h2><p class="lead">${l.learn}</p><div class="box" style="margin-top:16px"><h3>How it looks on the PERT</h3><ul class="stems">${l.stems.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
+  else if(s.t==="strat"){h=`<div class="kicker">${l.n} · Strategy</div><h2>The game plan</h2><div class="teach"><div class="box"><h3>Do this every time</h3><ol class="steps">${l.steps.map(x=>`<li>${x}</li>`).join("")}</ol></div><div class="box"><h3>Wrong-answer traps</h3><ul class="traps">${l.traps.map(x=>`<li>${x}</li>`).join("")}</ul></div></div><div class="callout"><b>Coach's note:</b> on the PERT, the right answer is always one you can point to in the passage. If you can't put your finger on the proof, keep looking.</div>`}
+  else if(s.t==="q"||s.t==="x"){const ex=s.t==="x";const q=ex?l.ex[s.i]:l.qs[s.i];const k=ex?xkey(l,s.i):key(l,s.i);const v=S.ans[k],locked=v!==undefined;
+   h=qScreen({q,pid:q.p,v,locked,show:locked,tip:true,extra:ex,label:ex?`Extra practice ${s.i+1} of ${l.ex.length}: one more try at this skill`:`Question ${s.i+1} of ${l.qs.length}`});canNext=locked}
+  else if(s.t==="done"){const r=lscore(l);const miss=l.qs.map((q,i)=>S.ans[key(l,i)]!==q.a?i:-1).filter(i=>i>=0);
+   const xs=l.ex.map((q,i)=>S.ans[xkey(l,i)]===q.a).filter(Boolean).length,xa=needEx(l);
+   h=`<div class="kicker">${l.n} complete</div><div class="big">${r.c}/${r.n}</div><h2 style="margin-top:10px">${r.c===r.n?"Mastered. On to the next lesson.":r.c>=3?"Solid work.":"Go back over the strategy screen, then retry."}</h2>
+   <p class="lead">${miss.length?`You missed question${miss.length>1?"s":""} ${miss.map(i=>i+1).join(", ")}, so you got extra practice: ${xs} of ${l.ex.length} correct. ${xs===l.ex.length?"You've got this skill now.":"Reread the strategy screen before moving on."}`:"Every question correct, so no extra practice needed. Your strategies are working."}</p>
+   <div class="grid12">${l.qs.map((q,i)=>`<button class="${S.ans[key(l,i)]===q.a?"ok":"no"}" data-go="${i+2}">Q${i+1}</button>`).join("")}${xa?l.ex.map((q,i)=>`<button class="${S.ans[xkey(l,i)]===q.a?"ok":"no"}" data-go="${l.qs.length+2+i}">X${i+1}</button>`).join(""):""}</div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="redo">Clear and retry this lesson</button>${view.li<L.length-1?`<button class="btn primary" id="nextl">Start ${L[view.li+1].n} →</button>`:`<button class="btn primary" id="gotest">Go to the practice test →</button>`}</div>`}
+  dots.innerHTML=sts.map((x,i)=>{let c=i===view.st?"on":"";const kk=x.t==="q"?key(l,x.i):x.t==="x"?xkey(l,x.i):null;if(kk&&S.ans[kk]!==undefined&&i!==view.st){const qq=x.t==="q"?l.qs[x.i]:l.ex[x.i];c=S.ans[kk]===qq.a?"ok":"no"}return `<i class="${c}"></i>`}).join("");
+  dots.hidden=false;sn.textContent=`Screen ${view.st+1} of ${sts.length}`;
+ }else{
+  sts=tsteps();s=sts[view.st];crumb.textContent="Practice test";const T=S.test;
+  if(s.t==="intro"){h=`<div class="kicker">Test week · Full-length practice</div><h2 style="font-size:clamp(26px,4vw,36px)">Adaptive practice test</h2>
+   <p class="lead">This works like the real PERT: <b>30 questions</b>, <b>no timer</b>, one question at a time, and <b>once you click Next, your answer is locked</b>. The test adapts as you go. Answer correctly and the next passages and questions get harder; miss one and they ease up. No tips during the test. You'll get your results, a skill breakdown and the full logic for every question at the end.</p>
+   <div class="teach" style="margin-top:14px"><div class="box"><h3>Before you start</h3><ol class="steps"><li>Set aside 45–60 minutes, with no notes and no phone.</li><li>Read the question first, then use the passage to prove your answer.</li><li>Don't rush. A harder question means you're doing well.</li></ol></div>
+   <div class="box"><h3>How it chooses questions</h3><p style="margin:0">The test draws from 10 passages and 44 questions at three difficulty levels. After each answer it updates its estimate of your level and picks the passage and question that best match it.</p></div></div>
+   ${T&&T.done?`<div class="callout">You've already finished this test. <button class="btn" id="retake" style="margin-left:8px">Clear and retake</button></div>`:""}`;
+   if(T&&T.done)canNext=true}
+  else if(s.t==="tq"){while(T.seq.length<=s.k&&pickNext());const x=T.seq[s.k],q=TQ(x),v=T.ans[s.k],locked=v!==undefined;
+   h=qScreen({q,pid:TB[x.pi].p,v,locked,show:false,tip:false,label:`Question ${s.k+1} of ${TL}`,testNote:locked?"Answer locked. Click Next.":"Select an answer, then click Next to lock it in. You can't come back to change it."});
+   canNext=locked||pending!==null;backOK=false}
+  else if(s.t==="res"){T.done=true;save();const st=tstats(),th=estimate();const band=th>=.5?["hi","Above target"]:th>=-.25?["mid","Near target"]:["lo","Below target"];
+   h=`<div class="kicker">Practice test results</div><div class="big">${st.c}/${TL}</div><span class="band ${band[0]}">${band[1]}</span>
+   <p class="lead" style="margin-top:10px">${band[0]==="hi"?"You held your own on the hardest passages. Keep reviewing your misses and you're ready.":band[0]==="mid"?"You're close. The test moved you into medium and hard questions, which is where the 106 line is won. Review the skills below, then retake.":"Redo the lessons for the skills below that have the most misses, then retake. As you improve, the test will move you to harder questions sooner."}</p>
+   <div class="legend">Your adaptive path: bar height shows difficulty (short = easier, tall = harder), and color shows right (green) or wrong (red).</div>
+   <div class="path">${T.seq.map((x,k)=>{const q=TQ(x);return `<i class="${T.ans[k]===q.a?"ok":"no"}" style="height:${30+(q.b+1)*35}%" title="Q${k+1}"></i>`}).join("")}</div>
+   <h3 style="margin-top:16px">Skills</h3><div class="skills">${L.map(l=>{const b=st.by[l.id];if(!b)return"";return `<div class="sk"><b>${l.n}: ${esc(l.t)}</b>${b.c} of ${b.n} correct<div class="meter"><i style="width:${b.c/b.n*100}%"></i></div></div>`}).join("")}</div>
+   <p class="muted" style="font-size:14px">The target band is a KCE practice indicator, not an official PERT score. The real test scores you from 50 to 150, and 106 is college-ready.</p>
+   <div class="grid12">${T.seq.map((x,k)=>`<button class="${T.ans[k]===TQ(x).a?"ok":"no"}" data-go="${TL+2+k}">Q${k+1}</button>`).join("")}</div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="retake">Clear and retake</button><button class="btn" id="off">Official study guide samples ↗</button></div>`}
+  else if(s.t==="rev"){const x=T.seq[s.k],q=TQ(x),v=T.ans[s.k];h=qScreen({q,pid:TB[x.pi].p,v,locked:true,show:true,tip:false,ref:q.r,label:`Review: question ${s.k+1} of ${TL}`})}
+  dots.hidden=true;sn.textContent=s.t==="tq"?`Question ${s.k+1} of ${TL}`:s.t==="rev"?`Review ${s.k+1} of ${TL}`:"";
+ }
+ app.innerHTML=`<section class="screen">${h}</section>`;
+ bk.disabled=!backOK;bk.textContent=(view.st===0||(view.v==="t"&&s.t==="res"))?"← Menu":"← Back";
+ const last=view.st===sts.length-1;
+ nx.textContent=last?"Finish ✓":(view.v==="t"&&s.t==="tq"&&S.test.ans[s.k]===undefined?"Lock & Next →":view.v==="t"&&s.t==="res"?"Review answers →":"Next →");
+ nx.disabled=!canNext;
+ wire(s);
+}
+function wire(s){
+ app.querySelectorAll(".opt:not(:disabled)").forEach(b=>b.onclick=()=>{pending=+b.dataset.j;render()});
+ app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{mtab=b.dataset.tab;render()});
+ const tb=$("tipb");if(tb)tb.onclick=()=>{tipOpen=!tipOpen;render()};
+ const lb=$("lockb");if(lb)lb.onclick=()=>{const l=L[view.li];S.ans[s.t==="x"?xkey(l,s.i):key(l,s.i)]=pending;pending=null;save();render()};
+ app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>view.v==="l"?openL(view.li,+b.dataset.go):openT(+b.dataset.go));
+ const rd=$("redo");if(rd)rd.onclick=()=>{const l=L[view.li];l.qs.forEach((q,i)=>delete S.ans[key(l,i)]);l.ex.forEach((q,i)=>delete S.ans[xkey(l,i)]);save();openL(view.li,2)};
+ const nl=$("nextl");if(nl)nl.onclick=()=>openL(view.li+1,0);
+ const gt=$("gotest");if(gt)gt.onclick=()=>openT(0);
+ const rt=$("retake");if(rt)rt.onclick=()=>{newTest();openT(0)};
+ const of=$("off");if(of)of.onclick=()=>window.open(OFFICIAL,"_blank","noopener");
+}
+function goNext(){if(view.v==="home"||nx.disabled)return;
+ if(view.v==="l"){const sts=lsteps(L[view.li]);if(view.st>=sts.length-1)return goHome();return openL(view.li,view.st+1)}
+ const sts=tsteps(),s=sts[view.st];
+ if(s.t==="tq"&&S.test.ans[s.k]===undefined)answerTest(s.k,pending);
+ if(s.t==="intro"&&S.test.done)return openT(TL+1);
+ if(view.st>=sts.length-1)return goHome();openT(view.st+1)}
+function goBack(){if(view.v==="home"||bk.disabled)return;if(view.st===0)return goHome();
+ if(view.v==="l")return openL(view.li,view.st-1);
+ const s=tsteps()[view.st];if(s.t==="res")return goHome();if(s.t==="rev"&&s.k===0)return openT(TL+1);openT(view.st-1)}
+nx.onclick=goNext;bk.onclick=goBack;
+document.addEventListener("keydown",e=>{if(view.v==="home"||e.target.tagName==="INPUT")return;
+ const k=e.key.toUpperCase(),i=AB.indexOf(k);
+ if(i>=0&&k.length===1){const b=app.querySelector(`.opt[data-j="${i}"]:not(:disabled)`);if(b){pending=i;render()}}
+ else if(e.key==="ArrowRight")goNext();else if(e.key==="ArrowLeft")goBack();});
+render();
+
+}
+</script>
+</body></html>
